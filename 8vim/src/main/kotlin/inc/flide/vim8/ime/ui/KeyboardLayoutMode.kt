@@ -9,7 +9,10 @@ import inc.flide.vim8.lib.android.tryOrNull
 
 enum class KeyboardLayoutMode {
     EMBEDDED,
-    FLOATING
+    FLOATING,
+
+    /** Only a floating black circle; the app keeps the rest of the screen. */
+    CIRCLE
 }
 
 object RectSerDe : PreferenceSerDe<Rect> {

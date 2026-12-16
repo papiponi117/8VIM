@@ -17,6 +17,10 @@ import inc.flide.vim8.ime.layout.EmbeddedLayout
 import inc.flide.vim8.ime.layout.LayoutSerDe
 import inc.flide.vim8.ime.ui.KeyboardLayoutMode
 import inc.flide.vim8.ime.ui.RectSerDe
+import inc.flide.vim8.ime.ui.circle.CircleHandedness
+import inc.flide.vim8.ime.ui.circle.CirclePlacement
+import inc.flide.vim8.ime.ui.circle.TouchMode
+import inc.flide.vim8.ime.ui.circle.ZoneToggleGesture
 import inc.flide.vim8.theme.ThemeMode
 import inc.flide.vim8.theme.darkColorPalette
 import inc.flide.vim8.theme.lightColorPalette
@@ -124,6 +128,7 @@ class AppPrefs : PreferenceModel(9) {
         val circle = Circle()
         val behavior = Behavior()
         val layoutMode = LayoutMode()
+        val floatingCircle = FloatingCircle()
 
         val height = int(
             key = "prefs_keyboard_height",
@@ -145,6 +150,101 @@ class AppPrefs : PreferenceModel(9) {
                 key = "prefs_keyboard_layout_floating_rect",
                 default = Rect.Zero,
                 serde = RectSerDe
+            )
+        }
+
+        /**
+         * Floating circle mode ([KeyboardLayoutMode.CIRCLE]). None of these settings has any
+         * effect in the classic or floating-window modes.
+         */
+        inner class FloatingCircle {
+            val sizeDp = int(key = "prefs_keyboard_floating_circle_size_dp", default = 140)
+            val opacity = int(key = "prefs_keyboard_floating_circle_opacity", default = 100)
+
+            val showTicks = boolean(
+                key = "prefs_keyboard_floating_circle_show_ticks",
+                default = true
+            )
+
+            /** Tick length in percent of the circle radius. */
+            val tickLength = int(key = "prefs_keyboard_floating_circle_tick_length", default = 14)
+            val tickColor = int(
+                key = "prefs_keyboard_floating_circle_tick_color",
+                default = Color(0xBB, 0xBB, 0xBB).toArgb()
+            )
+
+            /** Touch zone size in tenths of the circle diameter (10..30). */
+            val zoneSize = int(key = "prefs_keyboard_floating_circle_zone_size", default = 15)
+
+            /** Extra reach per side in tenths of the circle diameter (0..20). */
+            val zoneReachLeft = int(key = "prefs_keyboard_floating_circle_zone_left", default = 0)
+            val zoneReachRight = int(key = "prefs_keyboard_floating_circle_zone_right", default = 0)
+            val zoneReachUp = int(key = "prefs_keyboard_floating_circle_zone_up", default = 0)
+            val zoneReachDown = int(key = "prefs_keyboard_floating_circle_zone_down", default = 0)
+
+            val toggleEnabled = boolean(
+                key = "prefs_keyboard_floating_circle_toggle_enabled",
+                default = true
+            )
+            val toggleGesture = enum(
+                key = "prefs_keyboard_floating_circle_toggle_gesture",
+                default = ZoneToggleGesture.DOUBLE_TAP_CENTRE
+            )
+            val multiTapTimeoutMs = int(
+                key = "prefs_keyboard_floating_circle_multi_tap_timeout",
+                default = 250
+            )
+            val showModeIndicator = boolean(
+                key = "prefs_keyboard_floating_circle_show_mode_indicator",
+                default = true
+            )
+            val touchMode = enum(
+                key = "prefs_keyboard_floating_circle_touch_mode",
+                default = TouchMode.CIRCLE_ONLY,
+                canBeExported = false
+            )
+            val alwaysStartCircleOnly = boolean(
+                key = "prefs_keyboard_floating_circle_always_start_circle_only",
+                default = false
+            )
+            val autoOffEnabled = boolean(
+                key = "prefs_keyboard_floating_circle_auto_off_enabled",
+                default = false
+            )
+            val autoOffSeconds = int(
+                key = "prefs_keyboard_floating_circle_auto_off_seconds",
+                default = 10
+            )
+
+            val longPressEnabled = boolean(
+                key = "prefs_keyboard_floating_circle_long_press_enabled",
+                default = true
+            )
+            val longPressMs = int(
+                key = "prefs_keyboard_floating_circle_long_press_ms",
+                default = 600
+            )
+
+            val placement = enum(
+                key = "prefs_keyboard_floating_circle_placement",
+                default = CirclePlacement.DOCKED
+            )
+            val handedness = enum(
+                key = "prefs_keyboard_floating_circle_handedness",
+                default = CircleHandedness.CENTER
+            )
+            val marginDp = int(key = "prefs_keyboard_floating_circle_margin_dp", default = 16)
+
+            /** Free positions per posture, see [CirclePositions]. */
+            val positions = string(
+                key = "prefs_keyboard_floating_circle_positions",
+                default = "",
+                canBeExported = false
+            )
+
+            val numberFieldsUseCircle = boolean(
+                key = "prefs_keyboard_floating_circle_number_fields_use_circle",
+                default = true
             )
         }
 

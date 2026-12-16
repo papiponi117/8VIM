@@ -14,6 +14,8 @@ import inc.flide.vim8.datastore.CachedPreferenceModel
 import inc.flide.vim8.datastore.model.PreferenceData
 import inc.flide.vim8.ime.input.InputEventDispatcher
 import inc.flide.vim8.ime.input.InputFeedbackController
+import inc.flide.vim8.ime.keyboard.xpad.gestures.CentreTapDetector
+import inc.flide.vim8.ime.keyboard.xpad.gestures.ManualScheduler
 import inc.flide.vim8.ime.layout.Cache
 import inc.flide.vim8.ime.layout.YamlLayoutLoader
 import inc.flide.vim8.ime.layout.models.KeyboardAction
@@ -137,6 +139,86 @@ class NumberGestureReplaySpec : FunSpec({
                 TouchTraces.stroke(centre, radius, TouchTraces.digitStrokes.getValue(digit))
             )
             typed shouldContainExactly listOf(digit)
+        }
+    }
+
+    context("floating circle centre taps") {
+        val centre = Offset(540f, 1600f)
+        val radius = 160f
+        lateinit var scheduler: ManualScheduler
+        lateinit var toggles: MutableList<String>
+
+        fun controller(): KeyboardController {
+            scheduler = ManualScheduler()
+            toggles = mutableListOf()
+            val controller = ReplayHarness.controller(centre, radius)
+            controller.centreTaps = CentreTapDetector(
+                { CentreTapDetector.Config(2, 250, 600) },
+                scheduler,
+                object : CentreTapDetector.Listener {
+                    override fun onHeldTap() = controller.typeCentreTap()
+                    override fun onToggleZone() {
+                        toggles += "toggle"
+                    }
+                    override fun onLongPressMenu() {
+                        toggles += "menu"
+                    }
+                }
+            )
+            return controller
+        }
+
+        fun KeyboardController.play(touches: List<RecordedTouch>) = touches.forEach {
+            scheduler.advanceTo(it.time)
+            onTouchEventInternal(it.toMotionEvent())
+        }
+
+        fun tapAt(time: Long) = TouchTraces.stroke(
+            centre,
+            radius,
+            listOf(TouchTraces.CENTRE),
+            startTime = time,
+            msPerSample = 40L
+        )
+
+        test("double tap on the centre switches the zone and types nothing") {
+            val c = controller()
+            c.play(tapAt(1_000) + tapAt(1_150))
+            scheduler.advanceTo(5_000)
+            toggles shouldContainExactly listOf("toggle")
+            typed shouldContainExactly emptyList()
+        }
+
+        test("a single tap still types what the layout maps it to, a space") {
+            val c = controller()
+            c.play(tapAt(1_000))
+            scheduler.advanceTo(5_000)
+            toggles shouldContainExactly emptyList()
+            typed shouldContainExactly listOf(" ")
+        }
+
+        test("a tap right before a number stroke keeps the typed order") {
+            val c = controller()
+            val stroke = TouchTraces.stroke(
+                centre,
+                radius,
+                TouchTraces.digitStrokes.getValue("1"),
+                startTime = 1_100
+            )
+            c.play(tapAt(1_000) + stroke)
+            scheduler.advanceTo(10_000)
+            typed shouldContainExactly listOf(" ", "1")
+        }
+
+        withData(
+            nameFn = { "number stroke $it still types $it" },
+            TouchTraces.digitStrokes.keys.toList()
+        ) { digit ->
+            val c = controller()
+            c.play(TouchTraces.stroke(centre, radius, TouchTraces.digitStrokes.getValue(digit)))
+            scheduler.advanceTo(100_000)
+            typed shouldContainExactly listOf(digit)
+            toggles shouldContainExactly emptyList()
         }
     }
 })

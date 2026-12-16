@@ -17,6 +17,7 @@ import inc.flide.vim8.Vim8ImeService
 import inc.flide.vim8.appPreferenceModel
 import inc.flide.vim8.ime.keyboard.text.toKeyboardAction
 import inc.flide.vim8.ime.keyboard.xpad.Keyboard.Companion.extraLayerMovementSequences
+import inc.flide.vim8.ime.keyboard.xpad.gestures.CentreTapDetector
 import inc.flide.vim8.ime.keyboard.xpad.gestures.GlideGesture
 import inc.flide.vim8.ime.layout.models.CustomKeycode
 import inc.flide.vim8.ime.layout.models.FingerPosition
@@ -38,6 +39,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 private const val FULL_ROTATION_STEPS = 7
+private val CENTRE_TAP_START = listOf(FingerPosition.INSIDE_CIRCLE)
+private val CENTRE_TAP = CENTRE_TAP_START + FingerPosition.NO_TOUCH
 internal val ROTATION_MOVEMENT_SEQUENCES = setOf(
     listOf(
         FingerPosition.BOTTOM,
@@ -135,6 +138,12 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
         get() = prefs.keyboard.circle.dynamic.isOverlayEnabled.get()
     lateinit var keyboard: Keyboard
 
+    /**
+     * Centre tap handling of the floating circle. Null in every other mode, which keeps the
+     * classic behaviour untouched.
+     */
+    var centreTaps: CentreTapDetector? = null
+
     var isReducesCircleSize by mutableStateOf(false)
         private set
     var hasTrail by mutableStateOf(false)
@@ -194,6 +203,10 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                centreTaps?.onDown(
+                    event.eventTime,
+                    currentPosition == FingerPosition.INSIDE_CIRCLE
+                )
                 keyboard.trailColor = trailColor
                 resetKey()
                 movementSequence.clear()
@@ -213,6 +226,7 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
                 currentFingerPosition = currentPosition
                 val isFingerPositionChanged = lastKnownFingerPosition !== currentFingerPosition
                 if (isFingerPositionChanged) {
+                    centreTaps?.onStrokeStarted()
                     interruptLongPress()
                     movementSequence.add(currentFingerPosition)
                     keyboard.findLayer(movementSequence)
@@ -259,9 +273,19 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
                 resetKey()
                 isReducesCircleSize = false
                 keyboard.circle.reset()
+                val isCentreTap = movementSequence == CENTRE_TAP_START &&
+                    currentMovementSequenceType == MovementSequenceType.NEW_MOVEMENT
                 currentFingerPosition = FingerPosition.NO_TOUCH
                 movementSequence.add(currentFingerPosition)
-                processKeyPress(movementSequence)
+                val tapTaken = centreTaps?.let { detector ->
+                    if (isCentreTap) {
+                        detector.onCentreTapUp(event.eventTime)
+                    } else {
+                        detector.onOtherEnd()
+                        false
+                    }
+                } ?: false
+                if (!tapTaken) processKeyPress(movementSequence)
 
                 movementSequence.clear()
                 currentMovementSequenceType = MovementSequenceType.NO_MOVEMENT
@@ -269,6 +293,7 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                centreTaps?.onOtherEnd()
                 job?.cancel()
                 job = null
                 resetKey()
@@ -280,6 +305,20 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
         }
         hasVirtualCentre = keyboard.circle.hasVirtualCentre && isDynamicCircleOverlayEnabled
     }
+
+    /** Types what a plain centre tap types, for a tap held back by [centreTaps]. */
+    fun typeCentreTap() {
+        keyboard.action(CENTRE_TAP, MovementSequenceType.NEW_MOVEMENT)
+            .filter { it.layer != LayerLevel.FUNCTIONS || activeState.isFnOn }
+            .onSome { inputEventDispatcher.sendDownUp(it) }
+    }
+
+    /** Whether the layout itself uses a long press on the centre. */
+    fun layoutUsesCentreLongPress(): Boolean =
+        keyboard.hasAction(CENTRE_TAP_START + FingerPosition.LONG_PRESS) ||
+            keyboard.hasAction(
+                listOf(FingerPosition.NO_TOUCH) + CENTRE_TAP_START + FingerPosition.LONG_PRESS
+            )
 
     private fun detectKeySelection() {
         resetKey()

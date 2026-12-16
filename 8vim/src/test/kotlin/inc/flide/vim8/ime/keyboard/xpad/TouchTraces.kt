@@ -3,6 +3,7 @@ package inc.flide.vim8.ime.keyboard.xpad
 import android.view.MotionEvent
 import androidx.compose.ui.geometry.Offset
 import inc.flide.vim8.ime.ui.circle.ZoneReach
+import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.math.cos
@@ -16,13 +17,37 @@ import kotlin.math.sin
 data class RecordedTouch(val action: Int, val x: Float, val y: Float, val time: Long) {
     val position: Offset get() = Offset(x, y)
 
-    fun toMotionEvent(): MotionEvent = mockk {
-        every { actionMasked } returns this@RecordedTouch.action
-        every { this@mockk.action } returns this@RecordedTouch.action
-        every { this@mockk.x } returns this@RecordedTouch.x
-        every { this@mockk.y } returns this@RecordedTouch.y
-        every { eventTime } returns time
+    /**
+     * The touch as a [MotionEvent]. One mock is reused for every touch, because a mock per
+     * sample (thousands per spec) fills the test JVM's heap. The keyboard reads an event
+     * straight away and never keeps it, so this is safe.
+     */
+    fun toMotionEvent(): MotionEvent = ReplayedEvent.show(this)
+}
+
+private object ReplayedEvent {
+    private var current = RecordedTouch(MotionEvent.ACTION_CANCEL, 0f, 0f, 0L)
+    private var sinceClear = 0
+
+    private val event: MotionEvent = mockk {
+        every { actionMasked } answers { current.action }
+        every { action } answers { current.action }
+        every { x } answers { current.x }
+        every { y } answers { current.y }
+        every { eventTime } answers { current.time }
     }
+
+    fun show(touch: RecordedTouch): MotionEvent {
+        current = touch
+        // Calls on mocks are recorded for verify(); nobody verifies these, so drop them.
+        if (++sinceClear >= CLEAR_EVERY) {
+            sinceClear = 0
+            clearAllMocks(answers = false, recordedCalls = true, childMocks = false)
+        }
+        return event
+    }
+
+    private const val CLEAR_EVERY = 500
 }
 
 /**

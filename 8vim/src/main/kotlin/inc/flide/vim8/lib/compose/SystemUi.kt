@@ -57,6 +57,25 @@ fun SystemUiIme() {
     }
 }
 
+/** Floating circle: the keyboard window is see-through, so are the system bars it covers. */
+@Composable
+fun SystemUiImeTransparent() {
+    val systemUiController = rememberSystemUiController()
+    val useDarkIcons = ImeTheme.current.scheme.isLightTheme()
+
+    SideEffect {
+        systemUiController.setStatusBarColor(
+            color = Color.Transparent,
+            darkIcons = useDarkIcons
+        )
+        systemUiController.setNavigationBarColor(
+            color = Color.Transparent,
+            darkIcons = useDarkIcons,
+            navigationBarContrastEnforced = false
+        )
+    }
+}
+
 @Composable
 private fun rememberSystemUiController(): AppSystemUiController {
     val view = LocalView.current

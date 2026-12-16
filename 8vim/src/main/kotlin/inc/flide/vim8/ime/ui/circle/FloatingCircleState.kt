@@ -29,8 +29,8 @@ class FloatingCircleState(private val prefs: AppPrefs) {
     var windowSize by mutableStateOf(Size.Zero)
     var safe by mutableStateOf(Rect.Zero)
 
-    /** Folds and hinges to keep the circle off, in window pixels. */
-    var hinges by mutableStateOf(emptyList<Rect>())
+    /** Folds that split the window, in window pixels; see [TrackHinges]. */
+    var hingesInWindow by mutableStateOf(emptyList<Rect>())
     var centre by mutableStateOf(Offset.Zero)
         private set
     var radius by mutableFloatStateOf(0f)

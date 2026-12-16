@@ -53,6 +53,7 @@ import inc.flide.vim8.ime.ui.KeyboardLayoutMode
 import inc.flide.vim8.ime.ui.circle.FloatingCircleLayout
 import inc.flide.vim8.ime.ui.circle.FloatingCircleState
 import inc.flide.vim8.ime.ui.circle.TouchMode
+import inc.flide.vim8.ime.ui.circle.TrackHinges
 import inc.flide.vim8.lib.android.isFullScreen
 import inc.flide.vim8.lib.android.isTablet
 import inc.flide.vim8.lib.android.launchActivity
@@ -352,6 +353,7 @@ class Vim8ImeService : LifecycleInputMethodService() {
                     LocalInputFeedbackController provides inputFeedbackController
                 ) {
                     val state by keyboardManager.activeState.collectAsState()
+                    TrackHinges(this@Vim8ImeService, circleState)
                     if (state.imeUiMode == ImeUiMode.TEXT) {
                         SideEffect {
                             if (circleState.panelRect != null) {

@@ -131,7 +131,7 @@ fun FloatingCircleLayout(
         placement = placement,
         handedness = handedness,
         freeFraction = CirclePositions.parse(positions)[posture],
-        hinges = state.hinges
+        hinges = hingesInView(state.hingesInWindow, view)
     )
     val planned = CirclePlan.centre(planInput)
     val centre = state.editCentre ?: planned
@@ -521,3 +521,12 @@ private fun EditPositionOverlay(state: FloatingCircleState, posture: String) =
             }
         }
     }
+
+/** Moves [hinges] from window pixels into the pixels of [view], where the circle is drawn. */
+private fun hingesInView(hinges: List<Rect>, view: View): List<Rect> {
+    if (hinges.isEmpty()) return hinges
+    val location = IntArray(2)
+    view.getLocationInWindow(location)
+    val shift = Offset(-location[0].toFloat(), -location[1].toFloat())
+    return hinges.map { it.translate(shift) }
+}

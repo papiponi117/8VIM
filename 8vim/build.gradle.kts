@@ -236,6 +236,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.preference)
+    implementation(libs.androidx.window)
     implementation(libs.apache.commons.text)
     implementation(libs.arrow.core)
     implementation(libs.arrow.optics)

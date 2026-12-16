@@ -1,6 +1,7 @@
 package inc.flide.vim8.app
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,14 +43,23 @@ val LocalNavController = staticCompositionLocalOf<NavController> {
 
 var availableLayouts: WeakReference<AvailableLayouts?> = WeakReference(null)
 class MainActivity : ComponentActivity() {
+    companion object {
+        /** Opens one settings screen directly, for example from the floating circle's menu. */
+        const val EXTRA_ROUTE = "inc.flide.vim8.extra.ROUTE"
+
+        private val DEEP_LINK_ROUTES = setOf(Routes.Settings.FLOATING_CIRCLE)
+    }
+
     private val prefs by appPreferenceModel()
     private var resourcesContext by mutableStateOf(this as Context)
+    private var pendingRoute by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().apply {
             setKeepOnScreenCondition { !prefs.isReady() }
         }
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) pendingRoute = routeOf(intent)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         resourcesContext = createConfigurationContext(Configuration(resources.configuration))
@@ -69,6 +80,14 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        routeOf(intent)?.let { pendingRoute = it }
+    }
+
+    private fun routeOf(intent: Intent?): String? =
+        intent?.getStringExtra(EXTRA_ROUTE)?.takeIf { it in DEEP_LINK_ROUTES }
 
     @Composable
     private fun AppContent() {
@@ -98,6 +117,12 @@ class MainActivity : ComponentActivity() {
                 )
                 PreviewKeyboardField(previewFieldController)
             }
+        }
+        LaunchedEffect(pendingRoute, isImeSetUp) {
+            val route = pendingRoute ?: return@LaunchedEffect
+            if (!isImeSetUp) return@LaunchedEffect
+            pendingRoute = null
+            navController.navigate(route) { launchSingleTop = true }
         }
         SideEffect {
             navController.setOnBackPressedDispatcher(this.onBackPressedDispatcher)

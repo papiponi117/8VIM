@@ -31,6 +31,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.AbstractComposeView
 import inc.flide.vim8.app.MainActivity
+import inc.flide.vim8.app.Routes
 import inc.flide.vim8.datastore.model.observeAsState
 import inc.flide.vim8.ime.input.ImeUiMode
 import inc.flide.vim8.ime.input.InputFeedbackController
@@ -396,6 +397,7 @@ class Vim8ImeService : LifecycleInputMethodService() {
     private fun openCircleSettings() {
         launchActivity(MainActivity::class) {
             it.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            it.putExtra(MainActivity.EXTRA_ROUTE, Routes.Settings.FLOATING_CIRCLE)
         }
     }
 

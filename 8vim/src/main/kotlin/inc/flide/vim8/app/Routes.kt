@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import inc.flide.vim8.app.settings.BackupRestoreScreen
 import inc.flide.vim8.app.settings.ClipboardScreen
+import inc.flide.vim8.app.settings.FloatingCircleScreen
 import inc.flide.vim8.app.settings.GestureScreen
 import inc.flide.vim8.app.settings.HomeScreen
 import inc.flide.vim8.app.settings.KeyboardScreen
@@ -26,6 +27,7 @@ object Routes {
         const val HOME = "settings"
         const val LAYOUTS = "settings/layouts"
         const val KEYBOARD = "settings/keyboard"
+        const val FLOATING_CIRCLE = "settings/floating-circle"
         const val CLIPBOARD = "settings/clipboard"
         const val THEME = "settings/theme"
         const val GESTURE = "settings/gesture"
@@ -47,6 +49,7 @@ object Routes {
             composable(Settings.HOME) { HomeScreen() }
             composable(Settings.LAYOUTS) { LayoutScreen() }
             composable(Settings.KEYBOARD) { KeyboardScreen() }
+            composable(Settings.FLOATING_CIRCLE) { FloatingCircleScreen() }
             composable(Settings.CLIPBOARD) { ClipboardScreen() }
             composable(Settings.THEME) { ThemeScreen() }
             composable(Settings.GESTURE) { GestureScreen() }

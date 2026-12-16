@@ -23,6 +23,9 @@ import inc.flide.vim8.ime.layout.models.KeyboardActionType
 import inc.flide.vim8.ime.layout.models.KeyboardData
 import inc.flide.vim8.ime.layout.parsers.yaml.YamlParser
 import inc.flide.vim8.ime.theme.ThemeManager
+import inc.flide.vim8.ime.ui.circle.CircleGeometry
+import inc.flide.vim8.ime.ui.circle.CircleTouchGate
+import inc.flide.vim8.ime.ui.circle.TouchMode
 import inc.flide.vim8.keyboardManager
 import inc.flide.vim8.themeManager
 import io.kotest.assertions.arrow.core.shouldBeRight
@@ -139,6 +142,53 @@ class NumberGestureReplaySpec : FunSpec({
                 TouchTraces.stroke(centre, radius, TouchTraces.digitStrokes.getValue(digit))
             )
             typed shouldContainExactly listOf(digit)
+        }
+    }
+
+    context("floating circle: what passes the touch gate types the same digit") {
+        // Bottom-right corner of a phone screen, smaller circle than the classic keyboard.
+        val centre = Offset(900f, 2050f)
+        val radius = 140f
+
+        fun typedThroughGate(digit: String, mode: TouchMode): List<String> {
+            typed.clear()
+            // 1.0x zone, extended only on the side the stroke starts on.
+            val reach = TouchTraces.minimalReach(digit)
+            val zone = CircleGeometry.touchZone(centre, radius, 1f, reach)
+            val controller = ReplayHarness.controller(centre, radius)
+            val gate = CircleTouchGate()
+            TouchTraces.stroke(centre, radius, TouchTraces.digitStrokes.getValue(digit))
+                .filter { gate.accept(it.action, it.position, mode, centre, radius, zone) }
+                .forEach { controller.onTouchEventInternal(it.toMotionEvent()) }
+            return typed.toList()
+        }
+
+        withData(
+            nameFn = { "EXTENDED, left start: digit $it" },
+            TouchTraces.leftStartDigits
+        ) { digit ->
+            typedThroughGate(digit, TouchMode.EXTENDED) shouldContainExactly listOf(digit)
+        }
+
+        withData(
+            nameFn = { "EXTENDED, right start: digit $it" },
+            TouchTraces.rightStartDigits
+        ) { digit ->
+            typedThroughGate(digit, TouchMode.EXTENDED) shouldContainExactly listOf(digit)
+        }
+
+        withData(
+            nameFn = { "EXTENDED, any start: digit $it" },
+            TouchTraces.digitStrokes.keys.toList()
+        ) { digit ->
+            typedThroughGate(digit, TouchMode.EXTENDED) shouldContainExactly listOf(digit)
+        }
+
+        withData(
+            nameFn = { "CIRCLE ONLY, outside start does not reach the keyboard: digit $it" },
+            TouchTraces.digitStrokes.keys.toList()
+        ) { digit ->
+            typedThroughGate(digit, TouchMode.CIRCLE_ONLY) shouldContainExactly emptyList()
         }
     }
 

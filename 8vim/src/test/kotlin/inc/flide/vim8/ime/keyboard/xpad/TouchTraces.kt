@@ -2,6 +2,7 @@ package inc.flide.vim8.ime.keyboard.xpad
 
 import android.view.MotionEvent
 import androidx.compose.ui.geometry.Offset
+import inc.flide.vim8.ime.ui.circle.ZoneReach
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.math.cos
@@ -124,6 +125,22 @@ object TouchTraces {
         // top, inside, bottom, left
         "9" to listOf(top, CENTRE, bottom, lowerLeft)
     )
+
+    /**
+     * The smallest per-side reach (fraction of the diameter, on a 1.0x zone) that still holds
+     * the first point of [digit]'s stroke, plus a small margin. Only the side(s) the stroke
+     * starts on are extended.
+     */
+    fun minimalReach(digit: String): ZoneReach {
+        val start = digitStrokes.getValue(digit).first()
+        fun reach(distance: Float) = ((distance - 1f) / 2f + 0.05f).coerceAtLeast(0f)
+        return ZoneReach(
+            left = reach(-start.x),
+            right = reach(start.x),
+            up = reach(start.y),
+            down = reach(-start.y)
+        )
+    }
 
     /** The digits whose stroke starts beside the circle (left or right), per side. */
     val leftStartDigits = listOf("1", "2", "3")

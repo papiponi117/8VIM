@@ -34,6 +34,17 @@ class SuggestionPolicySpec : FunSpec({
         }
     }
 
+    context("web address and email fields get no suggestions") {
+        withData(
+            nameFn = { it.first },
+            "web address" to (text or InputType.TYPE_TEXT_VARIATION_URI),
+            "email" to (text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),
+            "web email" to (text or InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)
+        ) { (_, type) ->
+            SuggestionPolicy.of(type, 0) shouldBe SuggestionPolicy.BLOCKED
+        }
+    }
+
     test("a field flagged no-suggestions blocks both") {
         SuggestionPolicy.of(text or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0) shouldBe
             SuggestionPolicy.BLOCKED

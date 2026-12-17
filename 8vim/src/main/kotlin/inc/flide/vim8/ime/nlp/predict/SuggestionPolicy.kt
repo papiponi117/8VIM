@@ -13,6 +13,7 @@ import android.view.inputmethod.EditorInfo
  *   ([EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING]); browsers set this in incognito tabs,
  *   which is the only incognito signal Android gives a keyboard (8VIM has no incognito
  *   mode of its own);
+ * - web address and email address fields, where suggestions get in the way;
  * - anything that is not a text field (numbers, phone numbers, dates, unknown).
  *
  * The user's own switches (suggestions off, learning off) are applied on top of this.
@@ -28,6 +29,13 @@ data class SuggestionPolicy(val canSuggest: Boolean, val canLearn: Boolean) {
             InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
         )
 
+        /** Web addresses and email addresses: word suggestions only get in the way there. */
+        private val ADDRESS_VARIATIONS = setOf(
+            InputType.TYPE_TEXT_VARIATION_URI,
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
+        )
+
         fun of(editorInfo: EditorInfo?): SuggestionPolicy =
             if (editorInfo == null) BLOCKED else of(editorInfo.inputType, editorInfo.imeOptions)
 
@@ -35,7 +43,8 @@ data class SuggestionPolicy(val canSuggest: Boolean, val canLearn: Boolean) {
             if (inputType and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) {
                 return BLOCKED
             }
-            if (inputType and InputType.TYPE_MASK_VARIATION in PASSWORD_VARIATIONS) {
+            val variation = inputType and InputType.TYPE_MASK_VARIATION
+            if (variation in PASSWORD_VARIATIONS || variation in ADDRESS_VARIATIONS) {
                 return BLOCKED
             }
             if (inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0) return BLOCKED

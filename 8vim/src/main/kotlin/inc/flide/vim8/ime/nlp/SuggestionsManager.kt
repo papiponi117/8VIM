@@ -69,6 +69,10 @@ class SuggestionsManager internal constructor(
     val policy: SuggestionPolicy
         get() = fieldPolicy.withUserSettings(suggestionsOn, learningOn)
 
+    /** Text before the cursor that the current suggestions were made for. */
+    @Volatile
+    private var shownFor: String? = null
+
     /** Length of the partial word before the cursor, replaced when a suggestion is chosen. */
     @Volatile
     var currentWordLength: Int = 0
@@ -123,6 +127,7 @@ class SuggestionsManager internal constructor(
         }
         val context = TextContext.parse(text)
         currentWordLength = context.prefix.length
+        shownFor = text.toString()
         scope.launch {
             _suggestions.value = if (policy.canSuggest) predictor.suggest(context) else emptyList()
         }
@@ -144,10 +149,20 @@ class SuggestionsManager internal constructor(
         onWordBoundaryTyped(inputConnection()?.getTextBeforeCursor(CONTEXT_CHARS, 0))
     }
 
-    /** Replaces the partial word with [word] and a space, and learns it. */
+    /**
+     * Replaces the partial word with [word] and a space, and learns it. Nothing happens if
+     * the text changed since the suggestions were made, or if text is selected: the
+     * partial word could then be somewhere else, and the wrong letters would be deleted.
+     */
     fun commitWord(word: String) {
         if (!policy.canSuggest) return
         val ic = inputConnection() ?: return
+        val unchanged = shownFor != null &&
+            ic.getTextBeforeCursor(CONTEXT_CHARS, 0)?.toString() == shownFor
+        if (!unchanged || !ic.getSelectedText(0).isNullOrEmpty()) {
+            clearSuggestions()
+            return
+        }
         ic.beginBatchEdit()
         if (currentWordLength > 0) ic.deleteSurroundingText(currentWordLength, 0)
         ic.commitText("$word ", 1)
@@ -173,6 +188,7 @@ class SuggestionsManager internal constructor(
     fun clearSuggestions() {
         _suggestions.value = emptyList()
         currentWordLength = 0
+        shownFor = null
     }
 
     /** Deletes every learned word and pair, in memory and on disk. */
@@ -189,7 +205,7 @@ class SuggestionsManager internal constructor(
         const val MAX_SUGGESTIONS = NextWordPredictor.MAX_SUGGESTIONS
 
         /** Enough text for the last two words; no more is ever read. */
-        private const val CONTEXT_CHARS = 120
+        const val CONTEXT_CHARS = 120
 
         /** Reads `assets/predict/<language>.pack`; a missing or broken pack gives null. */
         private fun assetPackLoader(context: Context): (String) -> StarterPack? = { language ->

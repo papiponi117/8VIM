@@ -114,14 +114,39 @@ class SuggestionsManagerSpec : FunSpec({
     test("tapping a suggestion replaces the partial word and learns it") {
         val manager = manager()
         manager.onStartInput(field(plainText))
+        textBefore = "good mo"
         manager.onTextBeforeCursor("good mo")
-        textBefore = "good morning "
+        every { ic.getTextBeforeCursor(any(), any()) } returnsMany
+            listOf("good mo", "good morning ")
         manager.commitWord("morning")
 
         verify { ic.deleteSurroundingText(2, 0) }
         verify { ic.commitText("morning ", 1) }
         personal.pairCount("good", "morning") shouldBe 1f
         manager.suggestions.value.shouldBeEmpty()
+    }
+
+    test("a tap after the text changed does nothing") {
+        val manager = manager()
+        manager.onStartInput(field(plainText))
+        manager.onTextBeforeCursor("good mo")
+        textBefore = "good mor"
+        manager.commitWord("morning")
+
+        verify(exactly = 0) { ic.deleteSurroundingText(any(), any()) }
+        verify(exactly = 0) { ic.commitText(any(), any()) }
+        manager.suggestions.value.shouldBeEmpty()
+    }
+
+    test("a tap while text is selected does nothing") {
+        val manager = manager()
+        manager.onStartInput(field(plainText))
+        textBefore = "good mo"
+        manager.onTextBeforeCursor("good mo")
+        every { ic.getSelectedText(any()) } returns "mo"
+        manager.commitWord("morning")
+
+        verify(exactly = 0) { ic.commitText(any(), any()) }
     }
 
     test("clear learned data deletes every learned word from memory and the store") {

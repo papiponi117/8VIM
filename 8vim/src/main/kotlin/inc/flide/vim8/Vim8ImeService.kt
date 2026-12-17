@@ -48,6 +48,7 @@ import inc.flide.vim8.ime.layout.loadKeyboardData
 import inc.flide.vim8.ime.layout.models.KeyboardData
 import inc.flide.vim8.ime.layout.safeLoadKeyboardData
 import inc.flide.vim8.ime.lifecycle.LifecycleInputMethodService
+import inc.flide.vim8.ime.nlp.SuggestionsManager
 import inc.flide.vim8.ime.theme.ImeTheme
 import inc.flide.vim8.ime.ui.ImeLayout
 import inc.flide.vim8.ime.ui.KeyboardLayoutMode
@@ -287,12 +288,17 @@ class Vim8ImeService : LifecycleInputMethodService() {
             candidatesStart,
             candidatesEnd
         )
-        if (activeState.imeUiMode == ImeUiMode.TEXT &&
+        // No suggestions while text is selected: tapping one would replace the selection.
+        if (newSelStart == newSelEnd &&
+            activeState.imeUiMode == ImeUiMode.TEXT &&
             suggestionsManager.policy.canSuggest
         ) {
             val ic = currentInputConnection ?: return
-            val textBeforeCursor = ic.getTextBeforeCursor(120, 0) ?: return
+            val textBeforeCursor =
+                ic.getTextBeforeCursor(SuggestionsManager.CONTEXT_CHARS, 0) ?: return
             suggestionsManager.onTextBeforeCursor(textBeforeCursor)
+        } else {
+            suggestionsManager.clearSuggestions()
         }
     }
 

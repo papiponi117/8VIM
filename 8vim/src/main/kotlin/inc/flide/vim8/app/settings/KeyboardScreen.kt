@@ -308,6 +308,7 @@ private fun PreferenceUiScope<AppPrefs>.LookPreferences() {
             display.lineStyle.set(SectorLineStyle.FOUR_COLOURS)
             display.lineWidthDp.set(FOUR_COLOUR_LINE_DP)
             display.ringWidthDp.set(FOUR_COLOUR_RING_DP)
+            prefs.keyboard.floatingCircle.showRimColours.set(true)
         }
     )
     Preference(
@@ -317,6 +318,7 @@ private fun PreferenceUiScope<AppPrefs>.LookPreferences() {
             display.lineStyle.reset()
             display.lineWidthDp.reset()
             display.ringWidthDp.reset()
+            prefs.keyboard.floatingCircle.showRimColours.reset()
         }
     )
     ChoicePreference(

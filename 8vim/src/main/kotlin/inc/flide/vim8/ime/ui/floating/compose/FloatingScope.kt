@@ -30,8 +30,7 @@ import inc.flide.vim8.ime.ui.floating.CornerPosition
 import inc.flide.vim8.ime.ui.floating.CoroutineActiveState
 import inc.flide.vim8.ime.ui.floating.boundRectIntoScreen
 import inc.flide.vim8.ime.ui.floating.coerceIn
-import inc.flide.vim8.ime.ui.floating.minHeight
-import inc.flide.vim8.ime.ui.floating.minWidth
+import inc.flide.vim8.ime.ui.floating.defaultSide
 import inc.flide.vim8.ime.ui.floating.toCornerPosition
 import inc.flide.vim8.lib.android.offset
 import inc.flide.vim8.lib.compose.DisposableLifecycleEffect
@@ -69,10 +68,10 @@ class FloatingScope(val screenSize: Size) {
 
     private val defaultRect = Rect(
         offset = Offset(
-            (screenSize.width - screenSize.minWidth) / 2f,
-            -screenSize.height + screenSize.minHeight * 1.1f
+            (screenSize.width - screenSize.defaultSide) / 2f,
+            -screenSize.height + screenSize.defaultSide * 1.1f
         ),
-        size = Size(screenSize.minWidth, screenSize.minHeight)
+        size = Size(screenSize.defaultSide, screenSize.defaultSide)
     )
 
     var layoutRect by mutableStateOf(

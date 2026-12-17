@@ -1,5 +1,23 @@
 # Active Context: 8VIM
 
+## Current State (offline suggestions session, branch `claude/offline-suggestions`)
+
+Phase 2 builds on the floating-circle branch: offline next-word suggestions
+(`ime/nlp/predict/`). Docs: `docs/suggestions.md`, `docs/suggestions-starter-packs.md`,
+`docs/suggestions-test-plan.md`.
+- `SuggestionPolicy`: decides from the EditorInfo whether a field may get suggestions and
+  learn from them (passwords, NO_SUGGESTIONS, NO_PERSONALIZED_LEARNING and non-text fields
+  are blocked), combined with the user's switches.
+- `NextWordPredictor`: starter pack count + 3 × personal count; returns the top 3.
+- `PersonalModel` + `SqlitePersonalStore` (`personal_words.db`): words, pairs, capital
+  forms, daily decay of ×0.985. Clear deletes the DB files.
+- `StarterPack`: binary "8VNW" format in `assets/predict/{en,es}.pack`, built by
+  `scripts/build_starter_pack.py` from UD treebanks.
+- `SuggestionsManager`: wires these to the service, `KeyboardManager` (learns at word
+  boundaries) and the UI (`SuggestionsBar`, `CircleSuggestionChips`).
+- The old `WordFrequencyRepository` and `word_seed.csv` were removed.
+- Settings: `SuggestionsScreen` (route `settings/suggestions`).
+
 ## Current State (as of floating-circle session, branch `claude/awesome-davinci-tk99iq`)
 
 **Phase 1 done: floating circle keyboard mode** (`KeyboardLayoutMode.CIRCLE`, opt-in).
@@ -28,7 +46,7 @@ Notes:
 
 **Next: phase 2**, offline next-word suggestions, on its own branch (needs the user's OK).
 Existing pieces to reuse or replace: SQLite unigram `SuggestionsManager`, 40 dp `SuggestionsBar`.
-The existing word prediction has no password-field check.
+The old word prediction had no password-field check (replaced in phase 2).
 
 ## Earlier State (as of text-replacement session)
 

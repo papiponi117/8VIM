@@ -40,6 +40,12 @@
 - ✅ Number gestures starting outside the circle (recorded-touch tests, left and right)
 - ⏳ Hand test on the user's phone (`docs/floating-circle-test-plan.md`)
 
+### Offline next-word suggestions (opt-in)
+- ✅ Starter packs (English, Spanish), personal learning with decay, capital forms
+- ✅ Privacy gate (passwords, no-suggestions, no-personalised-learning, non-text fields)
+- ✅ Settings page with clear learned data; chips beside the floating circle
+- ⏳ Hand test on the user's phone (`docs/suggestions-test-plan.md`)
+
 ### App & Settings
 - ✅ First-run IME setup wizard (`SetupScreen`)
 - ✅ **Automated Text Replacement** — abbreviation→expansion map; enable toggle; settings screen (TextReplacementScreen) with FAB + AlertDialog + list; fires on space/punctuation/newline after a word; survives app restart via preferences

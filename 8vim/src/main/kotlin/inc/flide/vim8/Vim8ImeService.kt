@@ -242,6 +242,9 @@ class Vim8ImeService : LifecycleInputMethodService() {
                 if (state.isMenuOpen) {
                     region.op(state.menuRect.toAndroidRect(), android.graphics.Region.Op.UNION)
                 }
+                state.chipsRect?.let {
+                    region.op(it.toAndroidRect(), android.graphics.Region.Op.UNION)
+                }
                 region.op(0, 0, view.width, view.height, android.graphics.Region.Op.INTERSECT)
             }
         }

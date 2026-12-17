@@ -59,6 +59,16 @@ class FloatingCircleState(private val prefs: AppPrefs) {
     var lastInputAt by mutableLongStateOf(0L)
         private set
 
+    /** Bounds of the suggestion chips while they are shown, else null; they take touches. */
+    var chipsRect by mutableStateOf<Rect?>(null)
+        private set
+
+    fun setChips(rect: Rect?) {
+        if (rect == chipsRect) return
+        chipsRect = rect
+        onRegionChanged()
+    }
+
     fun update(centre: Offset, radius: Float, zone: Rect, contentTop: Float) {
         val changed = centre != this.centre || radius != this.radius || zone != this.zone ||
             contentTop != this.contentTop

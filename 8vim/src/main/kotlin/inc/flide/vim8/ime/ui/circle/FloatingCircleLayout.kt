@@ -259,6 +259,11 @@ fun FloatingCircleLayout(
                 outlineColor = Color(outlineColor)
             )
         }
+        if (!state.isEditing) {
+            CircleSuggestionChips(state)
+        } else {
+            SideEffect { state.setChips(null) }
+        }
         if (state.isMenuOpen) {
             CircleMenu(
                 state = state,

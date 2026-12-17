@@ -133,7 +133,7 @@
     <string name="settings__keyboard__display__show__letters__on__wheel__title">Display letters on X-pad</string>
     <string name="settings__keyboard__display__show__letters__on__wheel__summary__on">Letters on X-pad are visible</string>
     <string name="settings__keyboard__look__four_colours__title">Use the four-colour look</string>
-    <string name="settings__keyboard__look__four_colours__summary">Thick coloured lines from the circle to the edges and a bold ring, as on 8pen-style keyboards. Pick a light theme for the full effect.</string>
+    <string name="settings__keyboard__look__four_colours__summary">Thick coloured lines from the circle to the edges and a bold ring, as on 8pen-style keyboards, and coloured sectors on the floating circle. Pick a light theme for the full effect.</string>
     <string name="settings__keyboard__look__plain__title">Back to the plain look</string>
     <string name="settings__keyboard__look__plain__summary">Thin lines in the theme colour, as before</string>
     <string name="settings__keyboard__look__line_style__title">Line style</string>
@@ -266,6 +266,13 @@
     <string name="settings__circle__outline__summary">A thin ring around the circle, so it shows on dark screens</string>
     <string name="settings__circle__outline_width__title">Outline thickness</string>
     <string name="settings__circle__outline_color__title">Outline colour</string>
+    <string name="settings__circle__rim__title">Coloured sectors on the rim</string>
+    <string name="settings__circle__rim__summary">A coloured arc for each sector (blue top, red right, yellow bottom, green left), so the way to each letter group is easy to see</string>
+    <string name="settings__circle__rim_width__title">Arc thickness</string>
+    <string name="settings__circle__rim_colour_top">Top sector colour</string>
+    <string name="settings__circle__rim_colour_right">Right sector colour</string>
+    <string name="settings__circle__rim_colour_bottom">Bottom sector colour</string>
+    <string name="settings__circle__rim_colour_left">Left sector colour</string>
     <string name="settings__circle__zone__group__title">Touch zone</string>
     <string name="settings__circle__zone__explain">CIRCLE ONLY: only strokes that start inside the circle are typed; touches anywhere else go to the app behind. EXTENDED: strokes may also start in the zone around the circle (for number gestures that start outside), and the app cannot be touched there.</string>
     <string name="settings__circle__zone_size__title">Zone size</string>

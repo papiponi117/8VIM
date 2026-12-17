@@ -22,6 +22,7 @@ import inc.flide.vim8.ime.ui.RectSerDe
 import inc.flide.vim8.ime.ui.circle.CircleChipSide
 import inc.flide.vim8.ime.ui.circle.CircleHandedness
 import inc.flide.vim8.ime.ui.circle.CirclePlacement
+import inc.flide.vim8.ime.ui.circle.RimSector
 import inc.flide.vim8.ime.ui.circle.TouchMode
 import inc.flide.vim8.ime.ui.circle.ZoneToggleGesture
 import inc.flide.vim8.theme.ThemeMode
@@ -187,6 +188,36 @@ class AppPrefs : PreferenceModel(9) {
                 key = "prefs_keyboard_floating_circle_outline_width_dp",
                 default = 1
             )
+
+            /** A coloured arc on the rim for each sector; see [RimArcs]. */
+            val showRimColours = boolean(
+                key = "prefs_keyboard_floating_circle_show_rim_colours",
+                default = false
+            )
+            val rimWidthDp = int(key = "prefs_keyboard_floating_circle_rim_width_dp", default = 8)
+            val rimColourTop = int(
+                key = "prefs_keyboard_floating_circle_rim_colour_top",
+                default = 0xFF3D6FB6.toInt()
+            )
+            val rimColourRight = int(
+                key = "prefs_keyboard_floating_circle_rim_colour_right",
+                default = 0xFFD8432F.toInt()
+            )
+            val rimColourBottom = int(
+                key = "prefs_keyboard_floating_circle_rim_colour_bottom",
+                default = 0xFFF6BC2E.toInt()
+            )
+            val rimColourLeft = int(
+                key = "prefs_keyboard_floating_circle_rim_colour_left",
+                default = 0xFF4A8B3F.toInt()
+            )
+
+            fun rimColourOf(sector: RimSector) = when (sector) {
+                RimSector.TOP -> rimColourTop
+                RimSector.RIGHT -> rimColourRight
+                RimSector.BOTTOM -> rimColourBottom
+                RimSector.LEFT -> rimColourLeft
+            }
 
             /** Touch zone size in tenths of the circle diameter (10..30). */
             val zoneSize = int(key = "prefs_keyboard_floating_circle_zone_size", default = 15)

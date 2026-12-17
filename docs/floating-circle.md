@@ -75,3 +75,11 @@ four-colour look" applies the style with thick lines in one tap, and "Back to th
 look" undoes it. The floating circle's ticks use the same four colours. Pick a light theme
 for a white background. Only drawing changes: gestures and letter positions stay as they
 are.
+
+## Coloured sectors on the rim (optional)
+
+Settings › Floating circle › Coloured sectors on the rim draws a coloured arc over each
+sector of the circle: blue top, red right, yellow bottom, green left by default (each
+changeable, thickness 2–16 dp, default 8). This makes it easy to see which way to move
+for each letter group. Small gaps are left at the four boundaries. "Use the four-colour
+look" in the Keyboard settings turns it on as well.

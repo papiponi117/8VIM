@@ -24,6 +24,7 @@ import inc.flide.vim8.ime.ui.circle.CIRCLE_MIN_SIZE_DP
 import inc.flide.vim8.ime.ui.circle.CircleHandedness
 import inc.flide.vim8.ime.ui.circle.CircleOpacityPreset
 import inc.flide.vim8.ime.ui.circle.CirclePlacement
+import inc.flide.vim8.ime.ui.circle.RimSector
 import inc.flide.vim8.ime.ui.circle.ZoneToggleGesture
 import inc.flide.vim8.lib.compose.Dialog
 import inc.flide.vim8.lib.compose.Screen
@@ -138,6 +139,32 @@ fun FloatingCircleScreen() = Screen {
                 title = stringRes(R.string.settings__circle__outline_color__title),
                 visibleIf = { circle.showOutline isEqualTo true }
             )
+            SwitchPreference(
+                pref = circle.showRimColours,
+                title = stringRes(R.string.settings__circle__rim__title),
+                summary = stringRes(R.string.settings__circle__rim__summary)
+            )
+            SliderPreference(
+                pref = circle.rimWidthDp,
+                title = stringRes(R.string.settings__circle__rim_width__title),
+                min = 2,
+                max = 16,
+                toText = { "$it dp" },
+                visibleIf = { circle.showRimColours isEqualTo true }
+            )
+            val rimSectors = listOf(
+                RimSector.TOP to R.string.settings__circle__rim_colour_top,
+                RimSector.RIGHT to R.string.settings__circle__rim_colour_right,
+                RimSector.BOTTOM to R.string.settings__circle__rim_colour_bottom,
+                RimSector.LEFT to R.string.settings__circle__rim_colour_left
+            )
+            for ((sector, titleId) in rimSectors) {
+                ColorPreference(
+                    pref = circle.rimColourOf(sector),
+                    title = stringRes(titleId),
+                    visibleIf = { circle.showRimColours isEqualTo true }
+                )
+            }
         }
 
         PreferenceGroup(title = stringRes(R.string.settings__circle__zone__group__title)) {

@@ -74,6 +74,7 @@ private const val ZONE_PREVIEW_MS = 1500L
 private val tickStroke = 1.75.dp
 private val indicatorDot = 3.dp
 private val zoneOutline = 1.dp
+private const val RIM_GAP_DEGREES = 6f
 
 /**
  * The floating circle: a filled black circle with optional sector tick marks, the gesture
@@ -117,6 +118,12 @@ fun FloatingCircleLayout(
     val keepFieldAbove by circlePrefs.keepFieldAbove.observeAsState()
     val autoOffEnabled by circlePrefs.autoOffEnabled.observeAsState()
     val autoOffSeconds by circlePrefs.autoOffSeconds.observeAsState()
+    val showRim by circlePrefs.showRimColours.observeAsState()
+    val rimWidthDp by circlePrefs.rimWidthDp.observeAsState()
+    val rimColours = RimSector.entries.map { sector ->
+        val colour by circlePrefs.rimColourOf(sector).observeAsState()
+        Color(colour)
+    }
     val display = prefs.keyboard.display
     val lineStyle by display.lineStyle.observeAsState()
     val cornerColours = SectorCorner.entries.map { corner ->
@@ -265,7 +272,9 @@ fun FloatingCircleLayout(
                 showZoneOutline,
                 outlineWidth = if (showOutline) outlineWidthDp.coerceIn(1, 4).dp else 0.dp,
                 outlineColor = Color(outlineColor),
-                tickColours = cornerColours.takeIf { lineStyle == SectorLineStyle.FOUR_COLOURS }
+                tickColours = cornerColours.takeIf { lineStyle == SectorLineStyle.FOUR_COLOURS },
+                rimWidth = if (showRim) rimWidthDp.coerceIn(2, 16).dp else 0.dp,
+                rimColours = rimColours
             )
         }
         if (!state.isEditing) {
@@ -307,7 +316,11 @@ private data class CircleLook(
     val outlineWidth: Dp,
     val outlineColor: Color,
     /** One colour per tick, in [SectorCorner] order, for the four-colour look; else null. */
-    val tickColours: List<Color>? = null
+    val tickColours: List<Color>? = null,
+    /** Width of the coloured sector arcs on the rim; zero for none. */
+    val rimWidth: Dp = 0.dp,
+    /** One colour per sector, in [RimSector] order. */
+    val rimColours: List<Color> = emptyList()
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -370,13 +383,29 @@ private fun CircleSurface(
                         style = Stroke(width = ring)
                     )
                 }
+                // Coloured sector arcs, just inside the outline, keeping their own opacity.
+                val rim = look.rimWidth.toPx()
+                if (rim > 0f) {
+                    val arcRadius = radius - ring - rim / 2f
+                    for (arc in RimArcs.arcs(RIM_GAP_DEGREES)) {
+                        drawArc(
+                            color = look.rimColours.getOrElse(arc.sector.ordinal) { tick },
+                            startAngle = arc.startAngle,
+                            sweepAngle = arc.sweepAngle,
+                            useCenter = false,
+                            topLeft = Offset(centre.x - arcRadius, centre.y - arcRadius),
+                            size = Size(arcRadius * 2f, arcRadius * 2f),
+                            style = Stroke(width = rim)
+                        )
+                    }
+                }
                 if (showTicks) {
                     val width = tickStroke.toPx()
                     val segments = CircleGeometry.ticks(
                         centre,
                         radius,
                         tickLength / 100f,
-                        inset = ring + width / 2f + 1.dp.toPx()
+                        inset = ring + rim + width / 2f + 1.dp.toPx()
                     )
                     for ((i, segment) in segments.withIndex()) {
                         val colour = look.tickColours?.getOrNull(i) ?: tick

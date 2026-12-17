@@ -11,7 +11,7 @@ Classic or Floating window, 8VIM behaves exactly as before.
 |------|-------|--------------|
 | Window | `Vim8ImeService` | In CIRCLE mode the IME window, its input area and the content view are made full height and drawn transparent. Fullscreen (extract) mode is always off in this mode. |
 | Touch region | `Vim8ImeService.onComputeInsets` | Reports `TOUCHABLE_INSETS_REGION`. The region is the circle, plus the touch zone in EXTENDED mode, plus the menu while it is open; the whole window only while editing the position. Every other touch goes to the app. |
-| Content insets | `CirclePlan.contentTop` | Docked: the app is told the keyboard starts just above the circle, so it pans its input box into view. Free: no inset, so the circle overlays the app without resizing it. |
+| Content insets | `CirclePlan.contentTop` | The app is told the keyboard starts just above the circle, so it moves its text field above it. Free placement does the same while "Keep the text field above the circle" is on (default), unless the circle is in the top part of the screen (the app would keep less than 40%); then, or with the setting off, the circle overlays the app. |
 | Gate | `CircleTouchGate` | A second line of defence inside the view: the touch is decided on DOWN (inside the circle, or inside the zone in EXTENDED mode), then followed until UP or CANCEL. |
 | Gestures | `KeyboardController` | The normal 8VIM controller and layout. Sectors depend only on the angle, so strokes that start outside the circle type the same as on the classic keyboard. |
 | Zone switch | `CentreTapDetector` | Double (or triple) tap in the centre switches CIRCLE ONLY ⇄ EXTENDED. Long press in the centre opens the menu. |

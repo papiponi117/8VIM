@@ -9,6 +9,15 @@ Floating circle. Tick each line when it passes; note the Android version.
 - [ ] Keyboard mode Classic: the keyboard looks and types exactly as before.
 - [ ] Keyboard mode Floating window: as before.
 
+## 1b. Navigation bar and floating window (fixes)
+
+- [ ] Classic mode: the bottom row of letters, the number pad, symbols and selection keys
+      sit above the gesture bar and can be tapped.
+- [ ] Floating circle mode, number field (with "Use the circle in number fields" off): the
+      number pad sits above the gesture bar.
+- [ ] Floating window mode, unfolded: drag a corner; the window can be made small
+      (down to about 180 dp). The reset button gives a medium size.
+
 ## 2. Messaging app (for example Messages or WhatsApp)
 
 - [ ] The circle appears docked at the bottom centre; the message box sits just above it.
@@ -29,6 +38,8 @@ Floating circle. Tick each line when it passes; note the Android version.
 - [ ] Distance from the edge changes the gap.
 - [ ] Long-press the centre › Edit position, drag, Done: the circle stays there after
       closing and reopening the keyboard.
+- [ ] After Edit position (low on the screen), the message box still moves above the
+      circle. With "Keep the text field above the circle" off, the circle floats over it.
 - [ ] Long-press › Reset position: back to docked.
 - [ ] Settings › Reset all positions: same, for every screen shape.
 - [ ] The circle cannot be dragged under the status bar, the cutout or the gesture edges.

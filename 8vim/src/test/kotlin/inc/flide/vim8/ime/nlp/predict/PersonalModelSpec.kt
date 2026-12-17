@@ -71,6 +71,15 @@ class PersonalModelSpec : FunSpec({
             model.pairCount("i", "want") shouldBe (0.635f plusOrMinus 0.01f)
         }
 
+        test("decay keeps counting across restarts") {
+            learn("i", "want")
+            PersonalModel(store) { day }.load() // first start: the day is remembered
+            day += 30
+            val restarted = PersonalModel(store) { day }
+            restarted.load()
+            restarted.wordCount("want") shouldBe (0.635f plusOrMinus 0.01f)
+        }
+
         test("nothing happens twice on the same day") {
             learn("i", "want")
             day += 1

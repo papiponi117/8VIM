@@ -29,8 +29,10 @@ class PersonalModel(
         pairs.clear()
         data.words.forEach { (key, word) -> words[key] = Word(word.count, HashMap(word.forms)) }
         data.pairs.forEach { (previous, next) -> pairs[previous] = HashMap(next) }
-        lastDecayDay = data.lastDecayDay ?: today()
-        decayIfDue()
+        val savedDay = data.lastDecayDay
+        lastDecayDay = savedDay ?: today()
+        // Remember the day decay starts from, or every restart would start the clock again.
+        if (savedDay == null) store.replaceAll(snapshot()) else decayIfDue()
     }
 
     /** Counts [committed]: the word, the form it was typed in, and the pair before it. */

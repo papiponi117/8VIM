@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -306,7 +307,7 @@ class Vim8ImeService : LifecycleInputMethodService() {
     }
 
     @Composable
-    private fun ImeUiWrapper() {
+    private fun ImeUiWrapper(clearNavigationBar: Boolean) {
         ProvideLocalizedResources(resourcesContext) {
             ProvideKeyboardHeight {
                 val keyboardHeight = LocalKeyboardHeight.current
@@ -314,11 +315,23 @@ class Vim8ImeService : LifecycleInputMethodService() {
                     LocalInputFeedbackController provides inputFeedbackController
                 ) {
                     Surface(
-                        modifier = Modifier.height(keyboardHeight),
                         color = MaterialTheme.colorScheme.surface,
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
+                        // Since Android 15 the keyboard window is drawn under the navigation
+                        // bar (edge-to-edge), so the docked keyboard keeps its keys above it.
+                        // The surface still fills the space behind the bar.
+                        val clearBar = if (clearNavigationBar) {
+                            Modifier.navigationBarsPadding()
+                        } else {
+                            Modifier
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(clearBar)
+                                .height(keyboardHeight)
+                        ) {
                             ImeUi()
                         }
                         SystemUiIme()
@@ -387,7 +400,7 @@ class Vim8ImeService : LifecycleInputMethodService() {
                                     }
                                 }
                             ) {
-                                ImeUiWrapper()
+                                ImeUiWrapper(clearNavigationBar = true)
                             }
                         }
                     }
@@ -433,7 +446,7 @@ class Vim8ImeService : LifecycleInputMethodService() {
                 CircleImeUi()
             } else {
                 ImeLayout(isFloating) {
-                    ImeUiWrapper()
+                    ImeUiWrapper(clearNavigationBar = !isFloating)
                 }
             }
         }

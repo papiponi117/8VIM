@@ -5,11 +5,17 @@ Input: Universal Dependencies treebanks in CoNLL-U format. Only the raw sentence
 ("# text = ...") are read, and they are split into words the same way the keyboard does
 (see TextContext.kt), so the counts match what the keyboard sees while you type.
 
+Optionally, word frequency lists ("word count" per line, such as FrequencyWords) add
+words the treebanks lack. They hold single words only, so they raise word counts but
+never add word pairs. Their counts are scaled to the size of the treebank text so both
+sources weigh the same.
+
 Output: the binary format read by StarterPack.kt (version 1).
 
 Usage:
     python3 scripts/build_starter_pack.py --language en \\
-        --out 8vim/src/main/assets/predict/en.pack  path/to/*.conllu
+        --out 8vim/src/main/assets/predict/en.pack \\
+        --frequency-list path/to/en_50k.txt  path/to/*.conllu
 
 The sources and their licences are listed in docs/suggestions-starter-packs.md.
 """
@@ -96,7 +102,18 @@ def write_varint(out, value):
     out.append(value)
 
 
-def build(language, paths, min_word_count, min_pair_count):
+def read_frequency_list(path):
+    """Reads "word count" lines; yields (word, count) for words the keyboard can learn."""
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            parts = line.split()
+            if len(parts) != 2 or not parts[1].isdigit():
+                continue
+            if is_learnable(parts[0]):
+                yield parts[0], int(parts[1])
+
+
+def build(language, paths, min_word_count, min_pair_count, frequency_lists=()):
     word_counts = collections.Counter()
     form_counts = collections.defaultdict(collections.Counter)
     pair_counts = collections.defaultdict(collections.Counter)
@@ -116,7 +133,26 @@ def build(language, paths, min_word_count, min_pair_count):
                     if previous is not None:
                         pair_counts[previous][k] += 1
 
-    kept = sorted(k for k, n in word_counts.items() if n >= min_word_count)
+    scores = {k: quantize(n) for k, n in word_counts.items() if n >= min_word_count}
+
+    # Frequency lists: scale their counts to the treebank's size, keep every word at least
+    # at the lowest score, and keep the higher score when both sources have a word.
+    listed = 0
+    treebank_words = sum(word_counts.values())
+    for path in frequency_lists:
+        entries = collections.Counter()
+        for word, n in read_frequency_list(path):
+            entries[key(word)] += n
+            # The lists are lowercase: only use their form when the treebanks have none.
+            if key(word) not in form_counts:
+                form_counts[key(word)][word] += 1
+        total = sum(entries.values())
+        scale = treebank_words / total if total else 0.0
+        for k, n in entries.items():
+            scores[k] = max(scores.get(k, 0), quantize(n * scale), 1)
+        listed += len(entries)
+
+    kept = sorted(scores)
     index = {k: i for i, k in enumerate(kept)}
 
     def form(k):
@@ -129,7 +165,7 @@ def build(language, paths, min_word_count, min_pair_count):
     write_varint(out, len(kept))
     for k in kept:
         write_utf(out, form(k))
-        out.append(quantize(word_counts[k]))
+        out.append(scores[k])
 
     contexts = []
     for previous, followers in pair_counts.items():
@@ -154,7 +190,8 @@ def build(language, paths, min_word_count, min_pair_count):
 
     stats = {
         "sentences": sentences,
-        "running words": sum(word_counts.values()),
+        "running words": treebank_words,
+        "frequency-list words": listed,
         "distinct words": len(word_counts),
         "words kept": len(kept),
         "pairs kept": pairs,
@@ -169,10 +206,17 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--min-word-count", type=int, default=2)
     parser.add_argument("--min-pair-count", type=int, default=2)
+    parser.add_argument(
+        "--frequency-list", action="append", default=[],
+        help='"word count" lines; may be given more than once'
+    )
     parser.add_argument("conllu", nargs="+")
     args = parser.parse_args()
 
-    data, stats = build(args.language, args.conllu, args.min_word_count, args.min_pair_count)
+    data, stats = build(
+        args.language, args.conllu, args.min_word_count, args.min_pair_count,
+        args.frequency_list
+    )
     if len(data) > MAX_PACK_BYTES:
         sys.exit(f"Pack is {len(data)} bytes, over the {MAX_PACK_BYTES} byte limit")
     with open(args.out, "wb") as f:

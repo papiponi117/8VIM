@@ -11,5 +11,10 @@ es.pack: Universal Dependencies Spanish AnCora (UD_Spanish-AnCora), CC BY 4.0,
   Taulé, Martí, Recasens (2008), AnCora: Multilevel Annotated Corpora for Catalan and
   Spanish, LREC 2008; and Universal Dependencies Spanish GSD (UD_Spanish-GSD), CC BY-SA 4.0.
 
+Both packs also take single-word counts from FrequencyWords by Hermit Dave (2018 50k
+  lists, built from OpenSubtitles 2018), CC BY-SA 4.0,
+  https://github.com/hermitdave/FrequencyWords (revision 525f9b5).
+
 Universal Dependencies: https://universaldependencies.org
-Changes: only word and pair counts were extracted; no sentences are included.
+Changes: only word and pair counts were extracted, and list counts were rescaled;
+  no sentences are included.

@@ -27,6 +27,13 @@ class BundledPacksSpec : FunSpec({
         suggest(english, "Done. ").first().first().isUpperCase() shouldBe true
     }
 
+    test("the frequency list fills in words the treebank lacks") {
+        val (_, english) = pack("en")
+        english.wordCount shouldBeGreaterThan 40_000
+        suggest(english, "I am so beautif") shouldContain "beautiful"
+        suggest(english, "the refrig") shouldContain "refrigerator"
+    }
+
     test("Spanish loads, is under 2 MB and suggests sensible next words") {
         val (file, spanish) = pack("es")
         file.length() shouldBeLessThan 2L * 1024 * 1024
@@ -34,5 +41,11 @@ class BundledPacksSpec : FunSpec({
         spanish.wordCount shouldBeGreaterThan 5_000
         suggest(spanish, "Vamos a ") shouldContain "la"
         suggest(spanish, "por ") shouldContain "el"
+    }
+
+    test("Spanish words are found when typed without accents") {
+        val (_, spanish) = pack("es")
+        suggest(spanish, "Buenos dia") shouldContain "días"
+        suggest(spanish, "Feliz cumplea") shouldContain "cumpleaños"
     }
 })

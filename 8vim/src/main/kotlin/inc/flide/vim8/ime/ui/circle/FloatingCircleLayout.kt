@@ -108,6 +108,7 @@ fun FloatingCircleLayout(
     val handedness by circlePrefs.handedness.observeAsState()
     val marginDp by circlePrefs.marginDp.observeAsState()
     val positions by circlePrefs.positions.observeAsState()
+    val keepFieldAbove by circlePrefs.keepFieldAbove.observeAsState()
     val autoOffEnabled by circlePrefs.autoOffEnabled.observeAsState()
     val autoOffSeconds by circlePrefs.autoOffSeconds.observeAsState()
 
@@ -131,7 +132,8 @@ fun FloatingCircleLayout(
         placement = placement,
         handedness = handedness,
         freeFraction = CirclePositions.parse(positions)[posture],
-        hinges = hingesInView(state.hingesInWindow, view)
+        hinges = hingesInView(state.hingesInWindow, view),
+        keepFieldAbove = keepFieldAbove
     )
     val planned = CirclePlan.centre(planInput)
     val centre = state.editCentre ?: planned

@@ -264,6 +264,9 @@
     <string name="settings__circle__handedness__left">Left hand</string>
     <string name="settings__circle__margin__title">Distance from the edge</string>
     <string name="settings__circle__place__hint">To move the circle, long-press its centre and choose Edit position. Positions are kept separately for each screen shape (folded, unfolded, portrait, landscape).</string>
+    <string name="settings__circle__keep_field_above__title">Keep the text field above the circle</string>
+    <string name="settings__circle__keep_field_above__summary__on">The app moves its text field above the circle (unless the circle is in the top part of the screen)</string>
+    <string name="settings__circle__keep_field_above__summary__off">The circle floats over the app; the app keeps the whole screen</string>
     <string name="settings__circle__reset_all__title">Reset all positions</string>
     <string name="settings__circle__reset_all__summary">Forget free positions and dock the circle again</string>
     <string name="settings__circle__other__group__title">Other</string>

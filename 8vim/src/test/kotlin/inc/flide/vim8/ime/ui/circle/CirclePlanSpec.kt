@@ -39,9 +39,29 @@ class CirclePlanSpec : FunSpec({
         CirclePlan.contentTop(base, centre) shouldBe 1900f
     }
 
-    test("free: the app is not resized") {
+    test("free, low on the screen: the text field moves above the circle") {
+        val free = base.copy(placement = CirclePlacement.FREE, freeFraction = Offset(0.3f, 0.8f))
+        // centre y 1920, radius 200, margin 20
+        CirclePlan.contentTop(free, CirclePlan.centre(free)) shouldBe 1700f
+    }
+
+    test("free, high on the screen: the circle overlays and the app keeps the screen") {
         val free = base.copy(placement = CirclePlacement.FREE, freeFraction = Offset(0.5f, 0.3f))
         CirclePlan.contentTop(free, CirclePlan.centre(free)) shouldBe 2400f
+    }
+
+    test("free with keep-field-above off: the app is not resized") {
+        val free = base.copy(
+            placement = CirclePlacement.FREE,
+            freeFraction = Offset(0.3f, 0.8f),
+            keepFieldAbove = false
+        )
+        CirclePlan.contentTop(free, CirclePlan.centre(free)) shouldBe 2400f
+    }
+
+    test("docked ignores keep-field-above") {
+        val docked = base.copy(keepFieldAbove = false)
+        CirclePlan.contentTop(docked, CirclePlan.centre(docked)) shouldBe 1900f
     }
 
     test("free: saved fraction is used") {

@@ -246,6 +246,10 @@ class AppPrefs : PreferenceModel(9) {
                 key = "prefs_keyboard_floating_circle_number_fields_use_circle",
                 default = true
             )
+            val keepFieldAbove = boolean(
+                key = "prefs_keyboard_floating_circle_keep_field_above",
+                default = true
+            )
         }
 
         inner class SideBar {

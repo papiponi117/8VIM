@@ -226,6 +226,13 @@ fun FloatingCircleScreen() = Screen {
                 max = 64,
                 toText = { "$it dp" }
             )
+            SwitchPreference(
+                pref = circle.keepFieldAbove,
+                title = stringRes(R.string.settings__circle__keep_field_above__title),
+                summaryOn = stringRes(R.string.settings__circle__keep_field_above__summary__on),
+                summaryOff = stringRes(R.string.settings__circle__keep_field_above__summary__off),
+                visibleIf = { circle.placement isEqualTo CirclePlacement.FREE }
+            )
             Hint(stringRes(R.string.settings__circle__place__hint))
             Preference(
                 title = stringRes(R.string.settings__circle__reset_all__title),

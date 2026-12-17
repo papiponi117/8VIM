@@ -11,6 +11,8 @@ import androidx.compose.ui.geometry.Size
  * @property safe part of [window] free of system bars, cutouts and system gesture areas.
  * @property hinges folds or hinges to keep the circle off, in window coordinates.
  * @property freeFraction the saved free position for the current posture, if any.
+ * @property keepFieldAbove in free placement, make the app give up the screen below the
+ *   circle too, so its text field moves above the circle.
  */
 data class CirclePlanInput(
     val window: Size,
@@ -20,7 +22,8 @@ data class CirclePlanInput(
     val placement: CirclePlacement,
     val handedness: CircleHandedness,
     val freeFraction: Offset?,
-    val hinges: List<Rect> = emptyList()
+    val hinges: List<Rect> = emptyList(),
+    val keepFieldAbove: Boolean = true
 )
 
 object CirclePlan {
@@ -38,14 +41,26 @@ object CirclePlan {
         }
     }
 
+    /** Share of the window height the app always keeps when a free circle pushes it up. */
+    const val MIN_APP_SHARE = 0.4f
+
     /**
-     * Top of the area the app must give up: in [CirclePlacement.DOCKED] the strip that holds
-     * the circle, like a normal (but much shorter) keyboard; in [CirclePlacement.FREE]
-     * nothing, so the app keeps the whole screen and is not resized or panned.
+     * Top of the area the app must give up, like a normal (but shorter) keyboard: the app
+     * resizes or pans so its text field ends above the circle.
+     *
+     * Docked, that is always the strip that holds the circle. Free, the same happens while
+     * [CirclePlanInput.keepFieldAbove] is on and the app keeps at least [MIN_APP_SHARE] of
+     * the window; a circle higher up (or the setting off) overlays the app instead, and the
+     * app keeps the whole screen.
      */
-    fun contentTop(input: CirclePlanInput, centre: Offset): Float = when (input.placement) {
-        CirclePlacement.DOCKED -> (centre.y - input.radius - input.margin).coerceAtLeast(0f)
-        CirclePlacement.FREE -> input.window.height
+    fun contentTop(input: CirclePlanInput, centre: Offset): Float {
+        val top = (centre.y - input.radius - input.margin).coerceAtLeast(0f)
+        return when {
+            input.placement == CirclePlacement.DOCKED -> top
+            !input.keepFieldAbove -> input.window.height
+            top >= input.window.height * MIN_APP_SHARE -> top
+            else -> input.window.height
+        }
     }
 
     private fun docked(input: CirclePlanInput): Offset = with(input) {

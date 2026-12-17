@@ -1,117 +1,141 @@
 package inc.flide.vim8.ime.nlp
 
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import inc.flide.vim8.ime.nlp.predict.MemoryStore
+import inc.flide.vim8.ime.nlp.predict.PersonalModel
+import inc.flide.vim8.ime.nlp.predict.starterPack
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.datatest.withData
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 
-/**
- * Unit tests for the pure word-extraction helpers in [SuggestionsManager].
- *
- * The Android framework classes (TextServicesManager, SpellCheckerSession) are not available
- * in the JVM unit-test environment, so only the logic methods are covered here.
- * The subject helpers are replicated in [SuggestionsManagerTestSubject] to avoid
- * instantiating the real class.
- */
+private fun field(inputType: Int, imeOptions: Int = 0) = EditorInfo().also {
+    it.inputType = inputType
+    it.imeOptions = imeOptions
+}
+
+private val plainText = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_NORMAL
+private val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+
 class SuggestionsManagerSpec : FunSpec({
+    lateinit var store: MemoryStore
+    lateinit var personal: PersonalModel
+    lateinit var ic: InputConnection
+    var textBefore = ""
 
-    // -------------------------------------------------------------------------
-    // extractCurrentWord
-    // -------------------------------------------------------------------------
+    fun manager(): SuggestionsManager = SuggestionsManager(
+        personal = personal,
+        loadPack = { language ->
+            starterPack(
+                words = mapOf("good" to 50L, "morning" to 40L, "night" to 30L),
+                pairs = mapOf("good" to mapOf("morning" to 20L, "night" to 10L)),
+                language = language
+            )
+        },
+        dispatcher = Dispatchers.Unconfined,
+        inputConnection = { ic }
+    ).also { it.configure(suggestionsOn = true, learningOn = true, languages = setOf("en")) }
 
-    context("extractCurrentWord — happy paths") {
-        withData(
-            nameFn = { (input, expected) -> "'$input' -> '$expected'" },
-            "" to "",
-            "hello" to "hello",
-            "hello world" to "world",
-            "one two three" to "three",
-            "a b" to "b"
-        ) { (input, expected) ->
-            SuggestionsManagerTestSubject().extractCurrentWord(input) shouldBe expected
+    beforeTest {
+        store = MemoryStore()
+        personal = PersonalModel(store)
+        textBefore = ""
+        ic = mockk(relaxed = true) {
+            every { getTextBeforeCursor(any(), any()) } answers { textBefore }
         }
     }
 
-    context("extractCurrentWord — trailing whitespace returns empty") {
-        withData(
-            nameFn = { (input, _) -> "'$input'" },
-            "hello " to "",
-            "hello  " to "",
-            " " to ""
-        ) { (input, expected) ->
-            SuggestionsManagerTestSubject().extractCurrentWord(input) shouldBe expected
-        }
+    test("suggests in a plain text field") {
+        val manager = manager()
+        manager.onStartInput(field(plainText))
+        manager.onTextBeforeCursor("good ")
+        manager.suggestions.value.take(2) shouldBe listOf("morning", "night")
     }
 
-    context("extractCurrentWord — single word without spaces") {
-        withData(
-            nameFn = { it },
-            "typing",
-            "word",
-            "x"
-        ) { word ->
-            SuggestionsManagerTestSubject().extractCurrentWord(word) shouldBe word
-        }
+    test("learns a finished word pair in a plain text field") {
+        val manager = manager()
+        manager.onStartInput(field(plainText))
+        manager.onWordBoundaryTyped("see you ")
+        personal.pairCount("see", "you") shouldBe 1f
     }
 
-    // -------------------------------------------------------------------------
-    // extractWordBeforeBoundary
-    // -------------------------------------------------------------------------
+    test("a password field gets no suggestions and learns nothing") {
+        val manager = manager()
+        manager.onStartInput(field(password))
+        manager.onTextBeforeCursor("good ")
+        manager.suggestions.value.shouldBeEmpty()
 
-    context("extractWordBeforeBoundary — after a space") {
-        withData(
-            nameFn = { (input, expected) -> "'$input' -> '$expected'" },
-            "hello " to "hello",
-            "one two " to "two",
-            "one two three " to "three"
-        ) { (input, expected) ->
-            SuggestionsManagerTestSubject().extractWordBeforeBoundary(input) shouldBe expected
-        }
+        textBefore = "hunter two "
+        manager.onWordBoundaryTyped()
+        manager.onWordBoundaryTyped("hunter two ")
+        manager.commitWord("secret")
+
+        personal.size shouldBe 0
+        store.words.keys.shouldBeEmpty()
+        store.pairs.keys.shouldBeEmpty()
+        verify(exactly = 0) { ic.commitText(any(), any()) }
     }
 
-    context("extractWordBeforeBoundary — after a period or comma") {
-        withData(
-            nameFn = { (input, expected) -> "'$input' -> '$expected'" },
-            "hello." to "hello",
-            "hello," to "hello",
-            "one two." to "two",
-            "one two," to "two"
-        ) { (input, expected) ->
-            SuggestionsManagerTestSubject().extractWordBeforeBoundary(input) shouldBe expected
-        }
+    test("a field flagged no personalised learning (incognito) neither suggests nor learns") {
+        val manager = manager()
+        manager.onStartInput(field(plainText, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING))
+        manager.onTextBeforeCursor("good ")
+        manager.suggestions.value.shouldBeEmpty()
+
+        textBefore = "good morning "
+        manager.commitWord("morning")
+        personal.size shouldBe 0
     }
 
-    context("extractWordBeforeBoundary — empty or boundary-only input") {
-        withData(
-            nameFn = { (input, _) -> "'$input'" },
-            "" to "",
-            " " to "",
-            "." to "",
-            "," to "",
-            "   " to ""
-        ) { (input, expected) ->
-            SuggestionsManagerTestSubject().extractWordBeforeBoundary(input) shouldBe expected
-        }
+    test("learning switched off keeps suggestions but stores nothing") {
+        val manager = manager()
+        manager.configure(suggestionsOn = true, learningOn = false, languages = setOf("en"))
+        manager.onStartInput(field(plainText))
+        manager.onWordBoundaryTyped("see you ")
+        personal.size shouldBe 0
+    }
+
+    test("suggestions switched off show nothing and learn nothing") {
+        val manager = manager()
+        manager.configure(suggestionsOn = false, learningOn = true, languages = setOf("en"))
+        manager.onStartInput(field(plainText))
+        manager.onTextBeforeCursor("good ")
+        manager.onWordBoundaryTyped("see you ")
+        manager.suggestions.value.shouldBeEmpty()
+        personal.size shouldBe 0
+    }
+
+    test("tapping a suggestion replaces the partial word and learns it") {
+        val manager = manager()
+        manager.onStartInput(field(plainText))
+        manager.onTextBeforeCursor("good mo")
+        textBefore = "good morning "
+        manager.commitWord("morning")
+
+        verify { ic.deleteSurroundingText(2, 0) }
+        verify { ic.commitText("morning ", 1) }
+        personal.pairCount("good", "morning") shouldBe 1f
+        manager.suggestions.value.shouldBeEmpty()
+    }
+
+    test("clear learned data deletes every learned word from memory and the store") {
+        val manager = manager()
+        manager.onStartInput(field(plainText))
+        manager.onWordBoundaryTyped("see you ")
+        manager.onWordBoundaryTyped("you soon ")
+        personal.pairCount("you", "soon") shouldBe 1f
+
+        runBlocking { manager.clearLearnedData().join() }
+
+        personal.size shouldBe 0
+        store.cleared shouldBe 1
+        store.words.keys.shouldBeEmpty()
+        manager.suggestions.value.shouldBeEmpty()
     }
 })
-
-// ---------------------------------------------------------------------------
-// Test subject — mirrors the internal logic without requiring Android Context
-// ---------------------------------------------------------------------------
-
-private val WORD_BOUNDARY_CHARS_TEST = setOf(' ', '.', ',')
-
-private class SuggestionsManagerTestSubject {
-    fun extractCurrentWord(text: String): String {
-        if (text.isEmpty()) return ""
-        if (text.last().isWhitespace()) return ""
-        val lastWhitespace = text.indexOfLast { it.isWhitespace() }
-        return if (lastWhitespace == -1) text else text.substring(lastWhitespace + 1)
-    }
-
-    fun extractWordBeforeBoundary(text: String): String {
-        val stripped = text.trimEnd { it in WORD_BOUNDARY_CHARS_TEST }
-        if (stripped.isEmpty()) return ""
-        val lastBoundary = stripped.indexOfLast { it in WORD_BOUNDARY_CHARS_TEST }
-        return if (lastBoundary == -1) stripped else stripped.substring(lastBoundary + 1)
-    }
-}

@@ -250,6 +250,8 @@ class Vim8ImeService : LifecycleInputMethodService() {
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        // Decides, for this field, whether suggestions and learning are allowed at all.
+        suggestionsManager.onStartInput(info)
         activeState.batchEdit {
             editorInstance.handleStartInputView(info)
             if (isCircle &&
@@ -283,10 +285,10 @@ class Vim8ImeService : LifecycleInputMethodService() {
             candidatesEnd
         )
         if (activeState.imeUiMode == ImeUiMode.TEXT &&
-            prefs.wordPrediction.enabled.get()
+            suggestionsManager.policy.canSuggest
         ) {
             val ic = currentInputConnection ?: return
-            val textBeforeCursor = ic.getTextBeforeCursor(500, 0) ?: return
+            val textBeforeCursor = ic.getTextBeforeCursor(120, 0) ?: return
             suggestionsManager.onTextBeforeCursor(textBeforeCursor)
         }
     }

@@ -24,6 +24,13 @@ enum class ZoneToggleGesture(val taps: Int) {
     TRIPLE_TAP_CENTRE(3)
 }
 
+/** Where the suggestion chips sit around the floating circle. */
+enum class CircleChipSide {
+    ABOVE,
+    LEFT,
+    RIGHT
+}
+
 /** Opacity presets, in percent. */
 enum class CircleOpacityPreset(val percent: Int) {
     BLACK(100),

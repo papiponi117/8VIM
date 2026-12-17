@@ -13,6 +13,7 @@ import inc.flide.vim8.ime.input.InputShiftState
 import inc.flide.vim8.ime.layout.models.CustomKeycode
 import inc.flide.vim8.ime.layout.models.KeyboardAction
 import inc.flide.vim8.ime.layout.models.KeyboardActionType
+import inc.flide.vim8.ime.nlp.predict.TextContext
 import inc.flide.vim8.ime.text.TextReplacementManager
 import inc.flide.vim8.suggestionsManager
 import inc.flide.vim8.textReplacementManager
@@ -148,6 +149,10 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             text.last() in TextReplacementManager.TRIGGER_CHARS
         ) {
             textReplacementManager.checkAndReplace()
+        }
+        // A space or punctuation finished a word: it may be learned (if the field allows).
+        if (text.isNotEmpty() && !TextContext.isWordChar(text.last())) {
+            suggestionsManager.onWordBoundaryTyped()
         }
     }
 

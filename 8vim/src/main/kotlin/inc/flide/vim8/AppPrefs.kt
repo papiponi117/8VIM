@@ -17,6 +17,7 @@ import inc.flide.vim8.ime.layout.EmbeddedLayout
 import inc.flide.vim8.ime.layout.LayoutSerDe
 import inc.flide.vim8.ime.ui.KeyboardLayoutMode
 import inc.flide.vim8.ime.ui.RectSerDe
+import inc.flide.vim8.ime.ui.circle.CircleChipSide
 import inc.flide.vim8.ime.ui.circle.CircleHandedness
 import inc.flide.vim8.ime.ui.circle.CirclePlacement
 import inc.flide.vim8.ime.ui.circle.TouchMode
@@ -363,6 +364,26 @@ class AppPrefs : PreferenceModel(9) {
         val enabled = boolean(
             key = "prefs_word_prediction_enabled",
             default = false
+        )
+        val learningEnabled = boolean(
+            key = "prefs_word_prediction_learning_enabled",
+            default = true
+        )
+        val packEnglish = boolean(
+            key = "prefs_word_prediction_pack_en",
+            default = true
+        )
+        val packSpanish = boolean(
+            key = "prefs_word_prediction_pack_es",
+            default = false
+        )
+        val circleChipSide = enum(
+            key = "prefs_word_prediction_circle_chip_side",
+            default = CircleChipSide.ABOVE
+        )
+        val circleChipFadeSeconds = int(
+            key = "prefs_word_prediction_circle_chip_fade_seconds",
+            default = 4
         )
     }
 

@@ -21,6 +21,7 @@ class NextWordPredictor(
         val prefix = context.prefix
         if (prefix.isNotEmpty() && !TextContext.isLearnable(prefix)) return emptyList()
         val prefixKey = TextContext.key(prefix)
+        val foldedPrefix = TextContext.fold(prefixKey)
         val packs = packs
 
         val chosen = LinkedHashSet<String>()
@@ -29,11 +30,13 @@ class NextWordPredictor(
             for (pack in packs) {
                 for ((index, score) in pack.followers(previous)) {
                     val key = pack.key(index)
-                    if (key.startsWith(prefixKey)) scores.merge(key, score.toFloat(), Float::plus)
+                    if (TextContext.startsWithFolded(key, foldedPrefix)) {
+                        scores.merge(key, score.toFloat(), Float::plus)
+                    }
                 }
             }
             personal.followers(previous).forEach { (key, count) ->
-                if (key.startsWith(prefixKey)) {
+                if (TextContext.startsWithFolded(key, foldedPrefix)) {
                     scores.merge(key, PERSONAL_WEIGHT * count, Float::plus)
                 }
             }

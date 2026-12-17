@@ -15,7 +15,12 @@ class PersonalModel(
     private val store: PersonalStore = PersonalStore.NONE,
     private val today: () -> Long = { System.currentTimeMillis() / DAY_MS }
 ) {
-    class Word(var count: Float, val forms: MutableMap<String, Float> = HashMap())
+    class Word(
+        var count: Float,
+        val forms: MutableMap<String, Float> = HashMap(),
+        /** The key without accents, kept so prefix lookups need not recompute it. */
+        val folded: String
+    )
 
     private val words = HashMap<String, Word>()
     private val pairs = HashMap<String, HashMap<String, Float>>()
@@ -27,7 +32,9 @@ class PersonalModel(
         val data = store.load()
         words.clear()
         pairs.clear()
-        data.words.forEach { (key, word) -> words[key] = Word(word.count, HashMap(word.forms)) }
+        data.words.forEach { (key, word) ->
+            words[key] = Word(word.count, HashMap(word.forms), TextContext.fold(key))
+        }
         data.pairs.forEach { (previous, next) -> pairs[previous] = HashMap(next) }
         val savedDay = data.lastDecayDay
         lastDecayDay = savedDay ?: today()
@@ -40,7 +47,7 @@ class PersonalModel(
         if (!TextContext.isLearnable(committed.word)) return@synchronized
         decayIfDue()
         val key = TextContext.key(committed.word)
-        val word = words.getOrPut(key) { Word(0f) }
+        val word = words.getOrPut(key) { Word(0f, folded = TextContext.fold(key)) }
         word.count += 1f
         // At the start of a sentence a capital says nothing about how the word is written.
         if (!committed.atSentenceStart || committed.word == committed.word.lowercase()) {
@@ -63,9 +70,10 @@ class PersonalModel(
     fun followers(previous: String): Map<String, Float> =
         synchronized(lock) { pairs[previous]?.toMap() ?: emptyMap() }
 
-    /** Words starting with [prefixKey], with their counts. */
+    /** Words starting with [prefixKey], ignoring accents, with their counts. */
     fun wordsStartingWith(prefixKey: String): Map<String, Float> = synchronized(lock) {
-        words.filterKeys { it.startsWith(prefixKey) }.mapValues { it.value.count }
+        val prefix = TextContext.fold(prefixKey)
+        words.filterValues { it.folded.startsWith(prefix) }.mapValues { it.value.count }
     }
 
     /** The form the user types [key] in most often, if they ever typed it. */

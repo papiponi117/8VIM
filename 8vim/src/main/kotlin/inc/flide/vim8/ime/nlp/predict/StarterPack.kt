@@ -39,6 +39,10 @@ class StarterPack private constructor(
         .take(TOP_WORDS)
         .toIntArray()
 
+    /** Keys without accents, and word indices sorted by them, for [wordsStartingWith]. */
+    private val foldedKeys: Array<String> = Array(keys.size) { TextContext.fold(keys[it]) }
+    private val byFolded: IntArray = keys.indices.sortedBy { foldedKeys[it] }.toIntArray()
+
     val wordCount: Int get() = keys.size
 
     fun indexOf(key: String): Int = keys.binarySearch(key).let { if (it >= 0) it else -1 }
@@ -61,13 +65,23 @@ class StarterPack private constructor(
         return followers(previousKey).firstOrNull { it.first == index }?.second ?: 0
     }
 
-    /** Indices of words whose key starts with [prefixKey]; the most common words if empty. */
+    /**
+     * Indices of words whose key starts with [prefixKey], ignoring accents (see
+     * [TextContext.fold]); the most common words if it is empty.
+     */
     fun wordsStartingWith(prefixKey: String): IntArray {
         if (prefixKey.isEmpty()) return topWords
-        var low = keys.binarySearch(prefixKey).let { if (it >= 0) it else -it - 1 }
-        val from = low
-        while (low < keys.size && keys[low].startsWith(prefixKey)) low++
-        return IntArray(low - from) { from + it }
+        val prefix = TextContext.fold(prefixKey)
+        // First position whose folded key is not less than the prefix.
+        var low = 0
+        var high = byFolded.size
+        while (low < high) {
+            val mid = (low + high) ushr 1
+            if (foldedKeys[byFolded[mid]] < prefix) low = mid + 1 else high = mid
+        }
+        var end = low
+        while (end < byFolded.size && foldedKeys[byFolded[end]].startsWith(prefix)) end++
+        return byFolded.copyOfRange(low, end)
     }
 
     companion object {

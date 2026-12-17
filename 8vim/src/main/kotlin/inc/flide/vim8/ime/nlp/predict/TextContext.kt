@@ -1,5 +1,6 @@
 package inc.flide.vim8.ime.nlp.predict
 
+import java.text.Normalizer
 import java.util.Locale
 
 /** Marks "start of a sentence" where a previous word would go. Never shown or typed. */
@@ -37,6 +38,21 @@ object TextContext {
 
     /** Lowercase key used for counting; curly apostrophes count as straight ones. */
     fun key(word: String): String = word.replace('’', '\'').lowercase(Locale.ROOT)
+
+    private val MARKS = Regex("\\p{M}+")
+
+    /**
+     * [key] without accents, for matching what was typed: `dias` finds `días`, `ano` finds
+     * `año`. Words are still counted and shown with their accents.
+     */
+    fun fold(key: String): String {
+        if (key.all { it.code < 0x80 }) return key
+        return MARKS.replace(Normalizer.normalize(key, Normalizer.Form.NFD), "")
+    }
+
+    /** Whether [key] starts with what was typed, ignoring accents; see [fold]. */
+    fun startsWithFolded(key: String, foldedPrefix: String): Boolean =
+        foldedPrefix.isEmpty() || fold(key).startsWith(foldedPrefix)
 
     /** A run of word characters that may be learned or suggested. */
     fun isLearnable(word: String): Boolean = word.isNotEmpty() &&

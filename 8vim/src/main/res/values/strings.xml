@@ -307,6 +307,8 @@
     <string name="circle__menu__zone_turn_on">Touch zone: turn on</string>
     <string name="circle__menu__zone_turn_off">Touch zone: turn off</string>
     <string name="circle__menu__switch_keyboard">Switch keyboard</string>
+    <string name="circle__menu__suggestions_turn_on">Turn suggestions on</string>
+    <string name="circle__menu__suggestions_turn_off">Turn suggestions off</string>
     <string name="circle__edit__hint">Drag to move the circle</string>
     <string name="circle__edit__done">Done</string>
     <string name="circle__edit__reset">Reset</string>

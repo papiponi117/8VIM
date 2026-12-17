@@ -434,6 +434,8 @@ private fun CircleMenu(
     onSwitchKeyboard: () -> Unit,
     onResetPosition: () -> Unit
 ) = with(LocalDensity.current) {
+    val prefs by appPreferenceModel()
+    val suggestionsOn by prefs.wordPrediction.enabled.observeAsState()
     val menuWidth = 200.dp
     // Open on the side of the circle that faces the middle of the screen.
     val towardsLeft = state.centre.x > state.windowSize.width / 2f
@@ -444,7 +446,7 @@ private fun CircleMenu(
         state.centre.x + state.radius + gap
     }
     val top = state.centre.y - state.radius
-    val menuHeight = state.menuRect.height.takeIf { it > 0f } ?: (5 * 48).dp.toPx()
+    val menuHeight = state.menuRect.height.takeIf { it > 0f } ?: (6 * 48).dp.toPx()
     val clampedX = x.coerceIn(
         state.safe.left,
         (state.safe.right - menuWidth.toPx()).coerceAtLeast(state.safe.left)
@@ -485,6 +487,18 @@ private fun CircleMenu(
                 )
             ) {
                 state.toggleMode()
+                state.closeMenu()
+            }
+            MenuItem(
+                stringRes(
+                    if (suggestionsOn) {
+                        R.string.circle__menu__suggestions_turn_off
+                    } else {
+                        R.string.circle__menu__suggestions_turn_on
+                    }
+                )
+            ) {
+                prefs.wordPrediction.enabled.set(!suggestionsOn)
                 state.closeMenu()
             }
             MenuItem(stringRes(R.string.circle__menu__switch_keyboard)) {

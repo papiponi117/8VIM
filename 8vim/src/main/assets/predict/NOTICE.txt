@@ -1,0 +1,15 @@
+8VIM suggestion starter packs (en.pack, es.pack)
+
+These files hold word and word-pair counts derived from the following texts, and are
+shared under the Creative Commons Attribution-ShareAlike 4.0 International licence
+(https://creativecommons.org/licenses/by-sa/4.0/).
+
+en.pack: Universal Dependencies English Web Treebank (UD_English-EWT), CC BY-SA 4.0.
+  Silveira et al. (2014), A Gold Standard Dependency Corpus for English, LREC 2014.
+
+es.pack: Universal Dependencies Spanish AnCora (UD_Spanish-AnCora), CC BY 4.0,
+  Taulé, Martí, Recasens (2008), AnCora: Multilevel Annotated Corpora for Catalan and
+  Spanish, LREC 2008; and Universal Dependencies Spanish GSD (UD_Spanish-GSD), CC BY-SA 4.0.
+
+Universal Dependencies: https://universaldependencies.org
+Changes: only word and pair counts were extracted; no sentences are included.

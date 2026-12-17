@@ -12,6 +12,9 @@ It is off by default: Settings › Suggestions › Show suggestions.
   suggestion, 8VIM adds 1 to that word and to the pair *previous word → word*. Counts are
   kept in lowercase. Each word also remembers how you usually capitalise it (`iPhone`,
   `NASA`, `María`). A capital that only appears at the start of a sentence is not counted.
+- **Accents.** Typing a word without its accents still finds it, so `dias` offers `días`
+  and `ano` offers `año`. Words are still counted and shown with their accents, so
+  `si` and `sí` stay two different words.
 - **Ranking.** A candidate's score is its starter count plus 3 × its personal count
   (`NextWordPredictor.PERSONAL_WEIGHT`). Words that followed the previous word come
   first. Common words starting with what you have typed fill the remaining places. You
@@ -35,6 +38,7 @@ It is off by default: Settings › Suggestions › Show suggestions.
   - fields with `IME_FLAG_NO_PERSONALIZED_LEARNING`. Browsers set this flag in incognito
     tabs, and it is the only incognito signal Android gives a keyboard. 8VIM has no
     incognito mode of its own;
+  - web address and email address fields, where suggestions get in the way;
   - fields that are not text (numbers, phone numbers, dates). This also applies when the
     circle is used in a number field.
 
@@ -51,6 +55,13 @@ It is off by default: Settings › Suggestions › Show suggestions.
 The earlier word-frequency prediction was replaced because it learned every word without
 these checks.
 
+## Tapping a suggestion
+
+The half-typed word is only replaced if the text before the cursor is still what the
+suggestions were made for and nothing is selected. Otherwise the tap does nothing, so a
+late tap can never delete the wrong letters. Suggestions are hidden while text is
+selected.
+
 ## On the floating circle
 
 The chips sit above, left or right of the circle (a setting). If that side has no room,
@@ -60,9 +71,12 @@ they are part of the window's touchable region. After the idle time you choose
 
 ## Known limits and trade-offs
 
-- **Small English starter pack.** The only clean, openly licensed English source found
-  is about 217k words. English suggestions start modest and improve as the keyboard
-  learns.
+- **Next-word pairs come from a small text.** The 50,000-word frequency lists complete
+  half-typed words well, but they hold no word pairs. Next-word suggestions come from
+  the smaller treebank text (about 217k English words) until the keyboard has learned
+  yours.
+- **No word filter.** The frequency lists come from film subtitles and include slang and
+  swear words. They are kept on purpose.
 - **No language detection.** Both packs are searched when both are on.
 - **Chips inside the touch zone.** In the EXTENDED touch zone, a chip that lies inside
   the zone takes a tap there instead of the circle. Chips are only there while visible,

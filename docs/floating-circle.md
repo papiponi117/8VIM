@@ -64,3 +64,14 @@ The long press (600 ms) is not offered when the layout maps its own centre long 
    keyboard window shows as a coloured band.
 5. Number fields switch to text mode when "Use the circle in number fields" is on, so the
    app may get letters if the layout types them. Turn it off to get the number pad.
+
+## Four-colour look (optional)
+
+Settings › Keyboard › Display has a line style option. **Four colours** draws each
+sector line in its own colour (blue top-left, red top-right, green bottom-left, yellow
+bottom-right by default, each changeable) from the circle to the edge of the keyboard,
+like 8pen-style keyboards. Line and ring thickness are separate sliders. "Use the
+four-colour look" applies the style with thick lines in one tap, and "Back to the plain
+look" undoes it. The floating circle's ticks use the same four colours. Pick a light theme
+for a white background. Only drawing changes: gestures and letter positions stay as they
+are.

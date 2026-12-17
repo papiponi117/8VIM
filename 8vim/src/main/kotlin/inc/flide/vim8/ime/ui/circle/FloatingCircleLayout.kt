@@ -55,6 +55,8 @@ import inc.flide.vim8.appPreferenceModel
 import inc.flide.vim8.datastore.model.observeAsState
 import inc.flide.vim8.ime.keyboard.xpad.Keyboard
 import inc.flide.vim8.ime.keyboard.xpad.KeyboardController
+import inc.flide.vim8.ime.keyboard.xpad.SectorCorner
+import inc.flide.vim8.ime.keyboard.xpad.SectorLineStyle
 import inc.flide.vim8.ime.keyboard.xpad.gestures.CentreTapDetector
 import inc.flide.vim8.lib.compose.DisposableLifecycleEffect
 import inc.flide.vim8.lib.compose.stringRes
@@ -115,6 +117,12 @@ fun FloatingCircleLayout(
     val keepFieldAbove by circlePrefs.keepFieldAbove.observeAsState()
     val autoOffEnabled by circlePrefs.autoOffEnabled.observeAsState()
     val autoOffSeconds by circlePrefs.autoOffSeconds.observeAsState()
+    val display = prefs.keyboard.display
+    val lineStyle by display.lineStyle.observeAsState()
+    val cornerColours = SectorCorner.entries.map { corner ->
+        val colour by display.colourOf(corner).observeAsState()
+        Color(colour)
+    }
 
     val keyboard = remember { Keyboard(context) }
     val controller = remember { KeyboardController(context) }.also { it.keyboard = keyboard }
@@ -256,7 +264,8 @@ fun FloatingCircleLayout(
                 showIndicator,
                 showZoneOutline,
                 outlineWidth = if (showOutline) outlineWidthDp.coerceIn(1, 4).dp else 0.dp,
-                outlineColor = Color(outlineColor)
+                outlineColor = Color(outlineColor),
+                tickColours = cornerColours.takeIf { lineStyle == SectorLineStyle.FOUR_COLOURS }
             )
         }
         if (state.isMenuOpen) {
@@ -291,7 +300,9 @@ private data class CircleLook(
     val showZoneOutline: Boolean,
     /** Thin ring around the edge, so the circle shows on a black screen; zero for none. */
     val outlineWidth: Dp,
-    val outlineColor: Color
+    val outlineColor: Color,
+    /** One colour per tick, in [SectorCorner] order, for the four-colour look; else null. */
+    val tickColours: List<Color>? = null
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -362,9 +373,10 @@ private fun CircleSurface(
                         tickLength / 100f,
                         inset = ring + width / 2f + 1.dp.toPx()
                     )
-                    for (segment in segments) {
+                    for ((i, segment) in segments.withIndex()) {
+                        val colour = look.tickColours?.getOrNull(i) ?: tick
                         drawLine(
-                            tick.copy(alpha = tick.alpha * alpha),
+                            colour.copy(alpha = colour.alpha * alpha),
                             segment.start,
                             segment.end,
                             strokeWidth = width,

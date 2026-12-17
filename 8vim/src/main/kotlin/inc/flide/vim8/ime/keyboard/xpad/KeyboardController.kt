@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
@@ -113,7 +114,7 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
     private val keyboardManager by context.keyboardManager()
     private val themeManager by context.themeManager()
 
-    private val drawStyle = Stroke(context.resources.displayMetrics.density * 2)
+    private val density = context.resources.displayMetrics.density
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private var job: Job? = null
     private var currentMovementSequenceType = MovementSequenceType.NO_MOVEMENT
@@ -161,14 +162,37 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
     }
 
     fun drawSectors(drawScope: DrawScope, hasVirtualCentre: Boolean, color: Color) {
+        val display = prefs.keyboard.display
+        val ring = display.ringWidthDp.get().coerceIn(1, 12) * density
+        val line = display.lineWidthDp.get().coerceIn(1, 12) * density
         drawScope.drawCircle(
             color,
             keyboard.circle.radius,
             keyboard.circle.centre,
-            style = drawStyle
+            style = Stroke(ring)
         )
 
-        drawScope.drawPath(keyboard.path, color, style = drawStyle)
+        when (display.lineStyle.get()) {
+            SectorLineStyle.PLAIN ->
+                drawScope.drawPath(keyboard.path, color, style = Stroke(line))
+
+            SectorLineStyle.FOUR_COLOURS -> {
+                val arms = SectorLines.arms(
+                    keyboard.circle.centre,
+                    keyboard.circle.radius,
+                    Rect(Offset.Zero, drawScope.size),
+                    keyboard.lengthOfLineDemarcatingSectors
+                )
+                for (arm in arms) {
+                    drawScope.drawLine(
+                        Color(display.colourOf(arm.corner).get()),
+                        arm.start,
+                        arm.end,
+                        strokeWidth = line
+                    )
+                }
+            }
+        }
 
         if (hasVirtualCentre) {
             drawScope.drawCircle(

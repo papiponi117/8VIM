@@ -302,7 +302,7 @@ private fun PreferenceUiScope<AppPrefs>.ReachSlider(pref: PreferenceData<Int>, t
 }
 
 @Composable
-private fun Hint(text: String) {
+internal fun Hint(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
@@ -313,7 +313,7 @@ private fun Hint(text: String) {
 
 /** A preference that picks one value of an enum from a list. */
 @Composable
-private fun <E : Enum<E>> PreferenceUiScope<AppPrefs>.ChoicePreference(
+internal fun <E : Enum<E>> PreferenceUiScope<AppPrefs>.ChoicePreference(
     pref: PreferenceData<E>,
     title: String,
     labels: Map<E, String>,

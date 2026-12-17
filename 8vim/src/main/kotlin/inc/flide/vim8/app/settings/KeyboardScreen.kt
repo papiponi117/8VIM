@@ -7,14 +7,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import inc.flide.vim8.AppPrefs
 import inc.flide.vim8.R
 import inc.flide.vim8.datastore.model.PreferenceData
 import inc.flide.vim8.datastore.model.observeAsState
+import inc.flide.vim8.datastore.ui.ColorPreference
 import inc.flide.vim8.datastore.ui.Preference
 import inc.flide.vim8.datastore.ui.PreferenceGroup
+import inc.flide.vim8.datastore.ui.PreferenceUiScope
 import inc.flide.vim8.datastore.ui.RangeSliderPreference
 import inc.flide.vim8.datastore.ui.SliderPreference
 import inc.flide.vim8.datastore.ui.SwitchPreference
+import inc.flide.vim8.ime.keyboard.xpad.SectorCorner
+import inc.flide.vim8.ime.keyboard.xpad.SectorLineStyle
 import inc.flide.vim8.lib.compose.Dialog
 import inc.flide.vim8.lib.compose.Screen
 import inc.flide.vim8.lib.compose.stringRes
@@ -182,6 +187,7 @@ fun KeyboardScreen() = Screen {
                     R.string.settings__keyboard__display__show__letters__on__wheel__summary__on
                 )
             )
+            LookPreferences()
         }
 
         PreferenceGroup(
@@ -290,3 +296,67 @@ private fun selectedKeyboard(pref: PreferenceData<String>, context: Context): In
     }
     return index
 }
+
+/** Line style, widths and the four line colours; plus one-tap looks. */
+@Composable
+private fun PreferenceUiScope<AppPrefs>.LookPreferences() {
+    val display = prefs.keyboard.display
+    Preference(
+        title = stringRes(R.string.settings__keyboard__look__four_colours__title),
+        summary = stringRes(R.string.settings__keyboard__look__four_colours__summary),
+        onClick = {
+            display.lineStyle.set(SectorLineStyle.FOUR_COLOURS)
+            display.lineWidthDp.set(FOUR_COLOUR_LINE_DP)
+            display.ringWidthDp.set(FOUR_COLOUR_RING_DP)
+        }
+    )
+    Preference(
+        title = stringRes(R.string.settings__keyboard__look__plain__title),
+        summary = stringRes(R.string.settings__keyboard__look__plain__summary),
+        onClick = {
+            display.lineStyle.reset()
+            display.lineWidthDp.reset()
+            display.ringWidthDp.reset()
+        }
+    )
+    ChoicePreference(
+        pref = display.lineStyle,
+        title = stringRes(R.string.settings__keyboard__look__line_style__title),
+        labels = mapOf(
+            SectorLineStyle.PLAIN to
+                stringRes(R.string.settings__keyboard__look__line_style__plain),
+            SectorLineStyle.FOUR_COLOURS to
+                stringRes(R.string.settings__keyboard__look__line_style__four_colours)
+        )
+    )
+    SliderPreference(
+        pref = display.lineWidthDp,
+        title = stringRes(R.string.settings__keyboard__look__line_width__title),
+        min = 1,
+        max = 12,
+        toText = { "$it dp" }
+    )
+    SliderPreference(
+        pref = display.ringWidthDp,
+        title = stringRes(R.string.settings__keyboard__look__ring_width__title),
+        min = 1,
+        max = 12,
+        toText = { "$it dp" }
+    )
+    val corners = listOf(
+        SectorCorner.TOP_LEFT to R.string.settings__keyboard__look__colour_top_left,
+        SectorCorner.TOP_RIGHT to R.string.settings__keyboard__look__colour_top_right,
+        SectorCorner.BOTTOM_LEFT to R.string.settings__keyboard__look__colour_bottom_left,
+        SectorCorner.BOTTOM_RIGHT to R.string.settings__keyboard__look__colour_bottom_right
+    )
+    for ((corner, titleId) in corners) {
+        ColorPreference(
+            pref = display.colourOf(corner),
+            title = stringRes(titleId),
+            visibleIf = { display.lineStyle isEqualTo SectorLineStyle.FOUR_COLOURS }
+        )
+    }
+}
+
+private const val FOUR_COLOUR_LINE_DP = 8
+private const val FOUR_COLOUR_RING_DP = 6

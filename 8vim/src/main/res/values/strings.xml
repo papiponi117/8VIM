@@ -132,6 +132,19 @@
 
     <string name="settings__keyboard__display__show__letters__on__wheel__title">Display letters on X-pad</string>
     <string name="settings__keyboard__display__show__letters__on__wheel__summary__on">Letters on X-pad are visible</string>
+    <string name="settings__keyboard__look__four_colours__title">Use the four-colour look</string>
+    <string name="settings__keyboard__look__four_colours__summary">Thick coloured lines from the circle to the edges and a bold ring, as on 8pen-style keyboards. Pick a light theme for the full effect.</string>
+    <string name="settings__keyboard__look__plain__title">Back to the plain look</string>
+    <string name="settings__keyboard__look__plain__summary">Thin lines in the theme colour, as before</string>
+    <string name="settings__keyboard__look__line_style__title">Line style</string>
+    <string name="settings__keyboard__look__line_style__plain">Plain</string>
+    <string name="settings__keyboard__look__line_style__four_colours">Four colours</string>
+    <string name="settings__keyboard__look__line_width__title">Line thickness</string>
+    <string name="settings__keyboard__look__ring_width__title">Ring thickness</string>
+    <string name="settings__keyboard__look__colour_top_left">Top-left line colour</string>
+    <string name="settings__keyboard__look__colour_top_right">Top-right line colour</string>
+    <string name="settings__keyboard__look__colour_bottom_left">Bottom-left line colour</string>
+    <string name="settings__keyboard__look__colour_bottom_right">Bottom-right line colour</string>
     <string name="settings__keyboard__display__show__letters__on__wheel__summary__off">Letters on X-pad are not visible</string>
 
     <string name="settings__keyboard__trail__is__visible__title">Display touch trail</string>

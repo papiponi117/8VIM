@@ -54,7 +54,8 @@ class Keyboard(private val context: Context) {
     val keys = List(CHARACTER_SET_SIZE) { Key(it, this) }
     var trailColor: Color? = null
     var layerLevel: LayerLevel by mutableStateOf(LayerLevel.FIRST)
-    private var lengthOfLineDemarcatingSectors = 0f
+    var lengthOfLineDemarcatingSectors = 0f
+        private set
     val keyboardData: KeyboardData? get() = Vim8ImeService.keyboardData()
     val circle = Circle()
     val path = Path()

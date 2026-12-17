@@ -13,6 +13,8 @@ import inc.flide.vim8.datastore.Datastore
 import inc.flide.vim8.datastore.model.PreferenceMigrationEntry
 import inc.flide.vim8.datastore.model.PreferenceModel
 import inc.flide.vim8.datastore.model.observeAsState
+import inc.flide.vim8.ime.keyboard.xpad.SectorCorner
+import inc.flide.vim8.ime.keyboard.xpad.SectorLineStyle
 import inc.flide.vim8.ime.layout.EmbeddedLayout
 import inc.flide.vim8.ime.layout.LayoutSerDe
 import inc.flide.vim8.ime.ui.KeyboardLayoutMode
@@ -331,6 +333,35 @@ class AppPrefs : PreferenceModel(9) {
                 key = "prefs_keyboard_display_show_letters_on_wheel",
                 default = true
             )
+            val lineStyle = enum(
+                key = "prefs_keyboard_display_line_style",
+                default = SectorLineStyle.PLAIN
+            )
+            val lineWidthDp = int(key = "prefs_keyboard_display_line_width_dp", default = 2)
+            val ringWidthDp = int(key = "prefs_keyboard_display_ring_width_dp", default = 2)
+            val colourTopLeft = int(
+                key = "prefs_keyboard_display_colour_top_left",
+                default = 0xFF3D6FB6.toInt()
+            )
+            val colourTopRight = int(
+                key = "prefs_keyboard_display_colour_top_right",
+                default = 0xFFD8432F.toInt()
+            )
+            val colourBottomLeft = int(
+                key = "prefs_keyboard_display_colour_bottom_left",
+                default = 0xFF4A8B3F.toInt()
+            )
+            val colourBottomRight = int(
+                key = "prefs_keyboard_display_colour_bottom_right",
+                default = 0xFFF6BC2E.toInt()
+            )
+
+            fun colourOf(corner: SectorCorner) = when (corner) {
+                SectorCorner.TOP_LEFT -> colourTopLeft
+                SectorCorner.TOP_RIGHT -> colourTopRight
+                SectorCorner.BOTTOM_LEFT -> colourBottomLeft
+                SectorCorner.BOTTOM_RIGHT -> colourBottomRight
+            }
         }
 
         inner class Trail {

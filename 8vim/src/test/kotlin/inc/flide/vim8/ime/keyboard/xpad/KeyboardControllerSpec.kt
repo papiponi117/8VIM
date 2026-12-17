@@ -104,6 +104,13 @@ class KeyboardControllerSpec : FunSpec({
                     every { trail } returns mockk {
                         every { isVisible } answers { showTrail }
                     }
+                    every { display } returns mockk {
+                        every { lineStyle } returns mockk {
+                            every { get() } returns SectorLineStyle.PLAIN
+                        }
+                        every { lineWidthDp } returns mockk { every { get() } returns 2 }
+                        every { ringWidthDp } returns mockk { every { get() } returns 2 }
+                    }
                     every { circle } returns mockk {
                         every { dynamic } returns mockk {
                             every { isEnabled } returns mockk(relaxed = true)

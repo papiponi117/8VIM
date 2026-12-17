@@ -155,10 +155,31 @@
     <string name="settings__text_replacement__error_blank_abbreviation">Abbreviation must not be blank</string>
     <string name="settings__text_replacement__trigger_hint">Replacement fires when you type a space, period, comma, !, or ? after the abbreviation.</string>
 
-    <string name="settings__keyboard__word_prediction__group__title">Word Prediction</string>
-    <string name="settings__keyboard__word_prediction__enabled__title">Enable word prediction</string>
-    <string name="settings__keyboard__word_prediction__enabled__summary__on">Word suggestions will appear above the keyboard</string>
-    <string name="settings__keyboard__word_prediction__enabled__summary__off">No word suggestions shown</string>
+    <string name="settings__suggestions__title">Suggestions</string>
+    <string name="settings__suggestions__home__summary">Offline next-word suggestions that learn on this device</string>
+    <string name="settings__suggestions__enabled__title">Show suggestions</string>
+    <string name="settings__suggestions__enabled__summary__on">Next-word suggestions appear while you type</string>
+    <string name="settings__suggestions__enabled__summary__off">No suggestions are shown and nothing is learned</string>
+    <string name="settings__suggestions__learning__title">Learn from my typing</string>
+    <string name="settings__suggestions__learning__summary__on">Counts the words you use and which word follows which</string>
+    <string name="settings__suggestions__learning__summary__off">Only the starter word lists are used; nothing new is stored</string>
+    <string name="settings__suggestions__clear__title">Clear learned data</string>
+    <string name="settings__suggestions__clear__summary">Deletes every word and word pair learned on this device</string>
+    <string name="settings__suggestions__clear__confirm">All learned words and word pairs will be deleted from this device. This cannot be undone.</string>
+    <string name="settings__suggestions__clear__action">Delete</string>
+    <string name="settings__suggestions__clear__done">Learned data deleted</string>
+    <string name="settings__suggestions__packs__title">Starter word lists</string>
+    <string name="settings__suggestions__pack_en__title">English</string>
+    <string name="settings__suggestions__pack_es__title">Spanish</string>
+    <string name="settings__suggestions__packs__hint">Built into the app; nothing is downloaded. Word lists come from openly licensed Universal Dependencies treebanks.</string>
+    <string name="settings__suggestions__circle__title">On the floating circle</string>
+    <string name="settings__suggestions__circle_side__title">Where suggestions appear</string>
+    <string name="settings__suggestions__circle_side__above">Above the circle</string>
+    <string name="settings__suggestions__circle_side__left">Left of the circle</string>
+    <string name="settings__suggestions__circle_side__right">Right of the circle</string>
+    <string name="settings__suggestions__circle_fade__title">Fade suggestions after idle</string>
+    <string name="settings__suggestions__circle_fade__never">Never</string>
+    <string name="settings__suggestions__privacy">Privacy: 8VIM has no network permission and sends nothing anywhere. Only single words, word pairs and their counts are stored, never whole sentences. Nothing is suggested or learned in password fields, in fields that ask for no suggestions, or in private (incognito) browser tabs.</string>
 
     <string name="settings__keyboard__haptic__sound__group__title">Haptic and sound</string>
     <string name="settings__keyboard__haptic__feedback__enabled__title">Enable input haptic feedback</string>

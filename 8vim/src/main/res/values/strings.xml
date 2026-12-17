@@ -228,6 +228,10 @@
     <string name="settings__circle__ticks__summary">Short marks on the edge where the four sectors meet</string>
     <string name="settings__circle__tick_length__title">Tick length (share of the radius)</string>
     <string name="settings__circle__tick_color__title">Tick colour</string>
+    <string name="settings__circle__outline__title">Outline</string>
+    <string name="settings__circle__outline__summary">A thin ring around the circle, so it shows on dark screens</string>
+    <string name="settings__circle__outline_width__title">Outline thickness</string>
+    <string name="settings__circle__outline_color__title">Outline colour</string>
     <string name="settings__circle__zone__group__title">Touch zone</string>
     <string name="settings__circle__zone__explain">CIRCLE ONLY: only strokes that start inside the circle are typed; touches anywhere else go to the app behind. EXTENDED: strokes may also start in the zone around the circle (for number gestures that start outside), and the app cannot be touched there.</string>
     <string name="settings__circle__zone_size__title">Zone size</string>

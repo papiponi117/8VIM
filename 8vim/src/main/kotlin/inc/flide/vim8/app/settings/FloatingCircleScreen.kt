@@ -120,6 +120,24 @@ fun FloatingCircleScreen() = Screen {
                 title = stringRes(R.string.settings__circle__tick_color__title),
                 visibleIf = { circle.showTicks isEqualTo true }
             )
+            SwitchPreference(
+                pref = circle.showOutline,
+                title = stringRes(R.string.settings__circle__outline__title),
+                summary = stringRes(R.string.settings__circle__outline__summary)
+            )
+            SliderPreference(
+                pref = circle.outlineWidthDp,
+                title = stringRes(R.string.settings__circle__outline_width__title),
+                min = 1,
+                max = 4,
+                toText = { "$it dp" },
+                visibleIf = { circle.showOutline isEqualTo true }
+            )
+            ColorPreference(
+                pref = circle.outlineColor,
+                title = stringRes(R.string.settings__circle__outline_color__title),
+                visibleIf = { circle.showOutline isEqualTo true }
+            )
         }
 
         PreferenceGroup(title = stringRes(R.string.settings__circle__zone__group__title)) {

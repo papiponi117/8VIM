@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -98,6 +99,9 @@ fun FloatingCircleLayout(
     val showTicks by circlePrefs.showTicks.observeAsState()
     val tickLength by circlePrefs.tickLength.observeAsState()
     val tickColor by circlePrefs.tickColor.observeAsState()
+    val showOutline by circlePrefs.showOutline.observeAsState()
+    val outlineColor by circlePrefs.outlineColor.observeAsState()
+    val outlineWidthDp by circlePrefs.outlineWidthDp.observeAsState()
     val zoneSize by circlePrefs.zoneSize.observeAsState()
     val reachLeft by circlePrefs.zoneReachLeft.observeAsState()
     val reachRight by circlePrefs.zoneReachRight.observeAsState()
@@ -250,7 +254,9 @@ fun FloatingCircleLayout(
                 tickLength,
                 Color(tickColor),
                 showIndicator,
-                showZoneOutline
+                showZoneOutline,
+                outlineWidth = if (showOutline) outlineWidthDp.coerceIn(1, 4).dp else 0.dp,
+                outlineColor = Color(outlineColor)
             )
         }
         if (state.isMenuOpen) {
@@ -282,7 +288,10 @@ private data class CircleLook(
     val tickLength: Int,
     val tickColor: Color,
     val showIndicator: Boolean,
-    val showZoneOutline: Boolean
+    val showZoneOutline: Boolean,
+    /** Thin ring around the edge, so the circle shows on a black screen; zero for none. */
+    val outlineWidth: Dp,
+    val outlineColor: Color
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -332,15 +341,26 @@ private fun CircleSurface(
                 taken
             }
             .drawBehind {
-                val (alpha, showTicks, tickLength, tick, showIndicator, showZoneOutline) = look()
+                val look = look()
+                val (alpha, showTicks, tickLength, tick, showIndicator, showZoneOutline) = look
                 drawCircle(Color.Black.copy(alpha = alpha), radius, centre)
+                // The ring keeps its own colour, not the fill's opacity, so it stays visible.
+                val ring = look.outlineWidth.toPx()
+                if (ring > 0f) {
+                    drawCircle(
+                        look.outlineColor,
+                        radius - ring / 2f,
+                        centre,
+                        style = Stroke(width = ring)
+                    )
+                }
                 if (showTicks) {
                     val width = tickStroke.toPx()
                     val segments = CircleGeometry.ticks(
                         centre,
                         radius,
                         tickLength / 100f,
-                        inset = width / 2f + 1.dp.toPx()
+                        inset = ring + width / 2f + 1.dp.toPx()
                     )
                     for (segment in segments) {
                         drawLine(

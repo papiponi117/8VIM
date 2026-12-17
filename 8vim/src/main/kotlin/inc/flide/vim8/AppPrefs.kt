@@ -172,6 +172,18 @@ class AppPrefs : PreferenceModel(9) {
                 key = "prefs_keyboard_floating_circle_tick_color",
                 default = Color(0xBB, 0xBB, 0xBB).toArgb()
             )
+            val showOutline = boolean(
+                key = "prefs_keyboard_floating_circle_show_outline",
+                default = true
+            )
+            val outlineColor = int(
+                key = "prefs_keyboard_floating_circle_outline_color",
+                default = Color.White.toArgb()
+            )
+            val outlineWidthDp = int(
+                key = "prefs_keyboard_floating_circle_outline_width_dp",
+                default = 1
+            )
 
             /** Touch zone size in tenths of the circle diameter (10..30). */
             val zoneSize = int(key = "prefs_keyboard_floating_circle_zone_size", default = 15)

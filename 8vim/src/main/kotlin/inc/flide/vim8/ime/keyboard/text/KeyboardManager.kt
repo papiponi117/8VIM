@@ -6,6 +6,7 @@ import inc.flide.vim8.Vim8ImeService
 import inc.flide.vim8.appPreferenceModel
 import inc.flide.vim8.editorInstance
 import inc.flide.vim8.ime.editor.ImeOptions
+import inc.flide.vim8.ime.editor.TerminalKeys
 import inc.flide.vim8.ime.input.ImeUiMode
 import inc.flide.vim8.ime.input.InputEventDispatcher
 import inc.flide.vim8.ime.input.InputKeyEventReceiver
@@ -139,6 +140,14 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             } else {
                 keyboardAction.text
             }
+        if (editorInstance.usesTerminalKeys && activeState.isCtrlOn) {
+            val keyCode = TerminalKeys.ctrlKeyCode(text)
+            if (keyCode != null) {
+                editorInstance.sendDownAndUpKeyEvent(keyCode, TerminalKeys.CTRL_META)
+                activeState.inputShiftState = InputShiftState.UNSHIFTED
+                return
+            }
+        }
         editorInstance.commitText(text)
         if (activeState.inputShiftState == InputShiftState.SHIFTED) {
             activeState.inputShiftState = InputShiftState.UNSHIFTED

@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -127,7 +128,13 @@ class FloatingScope(val screenSize: Size) {
     }
 
     @Composable
-    fun Modifier.resizable(canBeResized: () -> Boolean): Modifier = this.pointerInput(Unit) {
+    fun Modifier.resizable(canBeResized: () -> Boolean): Modifier {
+        // pointerInput keeps its first lambda; read the latest one through this state.
+        val resizing by rememberUpdatedState(canBeResized)
+        return this.then(resizeGesture { resizing() })
+    }
+
+    private fun resizeGesture(canBeResized: () -> Boolean): Modifier = Modifier.pointerInput(Unit) {
         awaitEachGesture {
             val down =
                 awaitFirstDown(pass = PointerEventPass.Initial)
@@ -140,7 +147,11 @@ class FloatingScope(val screenSize: Size) {
                 activeState.stop()
                 val event =
                     awaitPointerEvent(PointerEventPass.Initial)
-                val positionChange = event.changes[0].positionChange()
+                // Follow only the finger that started the resize; a second finger must
+                // not make the window jump.
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                val positionChange = change.positionChange()
+                change.consume()
                 val delta = Offset(positionChange.x.px2dp(), positionChange.y.px2dp())
                 layoutRect = if (canBeResized()) {
                     computeResizeRect(direction, layoutRect, delta)

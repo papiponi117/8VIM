@@ -22,7 +22,12 @@ class EditorInstance(context: Context) {
     var imeOptions: ImeOptions = ImeOptions.wrap(0)
         private set
 
+    /** True in terminal apps, which need real key presses; see [TerminalKeys]. */
+    var usesTerminalKeys = false
+        private set
+
     fun handleStartInputView(editorInfo: EditorInfo) {
+        usesTerminalKeys = TerminalKeys.isTerminal(editorInfo.packageName)
         imeOptions = ImeOptions.wrap(editorInfo.imeOptions)
 
         activeState.imeUiMode = when (editorInfo.inputType and InputType.TYPE_MASK_CLASS) {
@@ -80,6 +85,10 @@ class EditorInstance(context: Context) {
     }
 
     fun performDelete(): Boolean {
+        if (usesTerminalKeys) {
+            val meta = if (activeState.isCtrlOn) TerminalKeys.CTRL_META else 0
+            return sendDownAndUpKeyEvent(KeyEvent.KEYCODE_DEL, meta)
+        }
         val ic = currentInputConnection() ?: return false
         return if ((ic.getSelectedText(0)?.length ?: 0) == 0) {
             val length =

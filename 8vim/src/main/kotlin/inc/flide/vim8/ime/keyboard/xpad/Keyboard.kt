@@ -54,7 +54,8 @@ class Keyboard(private val context: Context) {
     val keys = List(CHARACTER_SET_SIZE) { Key(it, this) }
     var trailColor: Color? = null
     var layerLevel: LayerLevel by mutableStateOf(LayerLevel.FIRST)
-    private var lengthOfLineDemarcatingSectors = 0f
+    var lengthOfLineDemarcatingSectors = 0f
+        private set
     val keyboardData: KeyboardData? get() = Vim8ImeService.keyboardData()
     val circle = Circle()
     val path = Path()
@@ -232,9 +233,22 @@ class Keyboard(private val context: Context) {
             return (squaredDistanceBetweenPoints - radiusSquare) < 0
         }
 
+        companion object {
+            /** Angular width of one sector: the circle is split into 4 sectors. */
+            const val SECTOR_ANGLE = Math.PI / 2
+
+            /**
+             * Angles (radians, counter-clockwise from the positive x axis, y pointing up) at
+             * which [getSectorOfPoint] switches from one sector to the next. Rounding
+             * `angle / SECTOR_ANGLE` flips half-way between two multiples of [SECTOR_ANGLE],
+             * so the boundaries are the 4 diagonals: 45°, 135°, 225° and 315°.
+             */
+            val SECTOR_BOUNDARY_ANGLES: List<Double> = List(4) { (it + 0.5) * SECTOR_ANGLE }
+        }
+
         fun getSectorOfPoint(point: Offset): FingerPosition {
             val angleDouble = getAngleInRadiansOfPointWithRespectToCentreOfCircle(point)
-            val angleToSectorValue = angleDouble / (Math.PI / 2)
+            val angleToSectorValue = angleDouble / SECTOR_ANGLE
             val quadrantCyclic = angleToSectorValue.roundToInt()
             return baseQuadrant(quadrantCyclic).toFingerPosition()
         }

@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import inc.flide.vim8.Vim8ImeService
 import inc.flide.vim8.ime.nlp.SuggestionsManager
 import inc.flide.vim8.suggestionsManager
 
@@ -127,13 +126,6 @@ private fun AutoSizeText(
 }
 
 private fun commitSuggestion(suggestionsManager: SuggestionsManager, suggestion: String) {
-    val ic = Vim8ImeService.currentInputConnection() ?: return
-    val wordLength = suggestionsManager.currentWordLength
-    if (wordLength > 0) {
-        ic.deleteSurroundingText(wordLength, 0)
-    }
-    ic.commitText("$suggestion ", 1)
-    // Record the tapped word so its frequency grows with each selection.
-    suggestionsManager.recordWord(suggestion)
-    suggestionsManager.clearSuggestions()
+    // Replaces the half-typed word, adds a space and learns the pair if the field allows it.
+    suggestionsManager.commitWord(suggestion)
 }

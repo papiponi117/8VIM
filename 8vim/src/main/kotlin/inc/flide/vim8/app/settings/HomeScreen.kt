@@ -68,6 +68,32 @@ fun HomeScreen() = Screen {
         )
 
         Preference(
+            iconId = R.drawable.ic_keyboard_onscreen,
+            title = stringRes(R.string.settings__circle__title),
+            summary = stringRes(R.string.settings__circle__home__summary),
+            onClick = { navController.navigate(Routes.Settings.FLOATING_CIRCLE) },
+            trailing = {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null
+                )
+            }
+        )
+
+        Preference(
+            iconId = R.drawable.ic_description,
+            title = stringRes(R.string.settings__suggestions__title),
+            summary = stringRes(R.string.settings__suggestions__home__summary),
+            onClick = { navController.navigate(Routes.Settings.SUGGESTIONS) },
+            trailing = {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null
+                )
+            }
+        )
+
+        Preference(
             iconId = R.drawable.ic_content_paste,
             title = stringRes(R.string.settings__clipboard__title),
             onClick = { navController.navigate(Routes.Settings.CLIPBOARD) },

@@ -11,6 +11,7 @@ androidx-core = "1.17.0"
 androidx-core-splashscreen = "1.2.0"
 androidx-lifecycle = "2.10.0"
 androidx-navigation = "2.9.7"
+androidx-window = "1.5.1"
 androidx-preference = "1.2.1"
 apache-commons = "1.15.0"
 colorpicker = "1.1.2"
@@ -50,6 +51,7 @@ androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "androidx-core-splashscreen" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidx-lifecycle" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "androidx-navigation" }
+androidx-window = { module = "androidx.window:window", version.ref = "androidx-window" }
 androidx-preference = { module = "androidx.preference:preference", version.ref = "androidx-preference" }
 arrow-core = { module = "io.arrow-kt:arrow-core", version.ref = "arrow" }
 arrow-optics = { module = "io.arrow-kt:arrow-optics", version.ref = "arrow" }

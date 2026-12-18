@@ -14,6 +14,7 @@ import inc.flide.vim8.ime.nlp.BreakIteratorGroup
 import inc.flide.vim8.keyboardManager
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
+import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
 import io.kotest.property.arbitrary.string
@@ -201,6 +202,35 @@ class EditorInstanceSpec : FunSpec({
                 }
             }
             verify { inputConnection.deleteSurroundingText(eq(length), eq(0)) }
+        }
+    }
+
+    context("terminal apps") {
+        test("delete sends a delete key instead of editing text") {
+            val editorInstance = EditorInstance(context)
+            editorInstance.handleStartInputView(
+                EditorInfo().apply {
+                    inputType = InputType.TYPE_CLASS_TEXT
+                    packageName = "com.termux"
+                }
+            )
+            every { inputConnection.sendKeyEvent(any()) } returns true
+            every { keyboardState.isCtrlOn } returns false
+            editorInstance.usesTerminalKeys shouldBe true
+            editorInstance.performDelete()
+            verify(exactly = 2) { inputConnection.sendKeyEvent(any()) }
+            verify(exactly = 0) { inputConnection.deleteSurroundingText(any(), any()) }
+        }
+
+        test("other apps keep editing text") {
+            val editorInstance = EditorInstance(context)
+            editorInstance.handleStartInputView(
+                EditorInfo().apply {
+                    inputType = InputType.TYPE_CLASS_TEXT
+                    packageName = "com.whatsapp"
+                }
+            )
+            editorInstance.usesTerminalKeys shouldBe false
         }
     }
 

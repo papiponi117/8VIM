@@ -1,6 +1,54 @@
 # Active Context: 8VIM
 
-## Current State (as of text-replacement session)
+## Current State (offline suggestions session, branch `claude/offline-suggestions`)
+
+Phase 2 builds on the floating-circle branch: offline next-word suggestions
+(`ime/nlp/predict/`). Docs: `docs/suggestions.md`, `docs/suggestions-starter-packs.md`,
+`docs/suggestions-test-plan.md`.
+- `SuggestionPolicy`: decides from the EditorInfo whether a field may get suggestions and
+  learn from them (passwords, NO_SUGGESTIONS, NO_PERSONALIZED_LEARNING and non-text fields
+  are blocked), combined with the user's switches.
+- `NextWordPredictor`: starter pack count + 3 × personal count; returns the top 3.
+- `PersonalModel` + `SqlitePersonalStore` (`personal_words.db`): words, pairs, capital
+  forms, daily decay of ×0.985. Clear deletes the DB files.
+- `StarterPack`: binary "8VNW" format in `assets/predict/{en,es}.pack`, built by
+  `scripts/build_starter_pack.py` from UD treebanks.
+- `SuggestionsManager`: wires these to the service, `KeyboardManager` (learns at word
+  boundaries) and the UI (`SuggestionsBar`, `CircleSuggestionChips`).
+- The old `WordFrequencyRepository` and `word_seed.csv` were removed.
+- Settings: `SuggestionsScreen` (route `settings/suggestions`).
+
+## Current State (as of floating-circle session, branch `claude/awesome-davinci-tk99iq`)
+
+**Phase 1 done: floating circle keyboard mode** (`KeyboardLayoutMode.CIRCLE`, opt-in).
+Design, trade-offs and risks: `docs/floating-circle.md`. Hand test plan:
+`docs/floating-circle-test-plan.md`.
+
+| Component | File(s) |
+|-----------|---------|
+| Geometry (ticks, zone, clamp, hinge) | `ime/ui/circle/CircleGeometry.kt` |
+| Placement plan, posture keys | `ime/ui/circle/CirclePlan.kt`, `CircleOptions.kt` |
+| Touch gate (CIRCLE ONLY / EXTENDED) | `ime/ui/circle/CircleTouchGate.kt` |
+| Centre double tap / long press | `ime/keyboard/xpad/gestures/CentreTapDetector.kt`, hooked in `KeyboardController` |
+| UI, menu, edit position | `ime/ui/circle/FloatingCircleLayout.kt`, `FloatingCircleState.kt` |
+| Window, insets, touch region | `Vim8ImeService.kt` (`onComputeInsets`, `updateCircleWindowLayout`) |
+| Folds | `ime/ui/circle/CircleHinges.kt` (androidx.window 1.5.1) |
+| Prefs | `AppPrefs.Keyboard.FloatingCircle` (`prefs_keyboard_floating_circle_*`) |
+| Settings | `app/settings/FloatingCircleScreen.kt`, route `settings/floating-circle`, `MainActivity.EXTRA_ROUTE` |
+| Tests | `NumberGestureReplaySpec` (recorded strokes with the user's Canumeral layout), `CentreTapDetectorSpec`, `ime/ui/circle/*Spec` |
+
+Notes:
+- The user's digits live in their own layout (test copy: `src/test/resources/layouts/canumeral.yaml`); no shipped layout has digits.
+- A centre tap is held back only while the zone switch is on (see the doc for the trade-off).
+- Test JVM heap is the 512 MB default: do not create a MockK mock per touch sample (`TouchTraces` reuses one).
+- Pre-existing ktlint violations in the TextReplacement files are left alone.
+- Run tests with a UTF-8 locale (test names contain "—") and filter by fully qualified class name.
+
+**Next: phase 2**, offline next-word suggestions, on its own branch (needs the user's OK).
+Existing pieces to reuse or replace: SQLite unigram `SuggestionsManager`, 40 dp `SuggestionsBar`.
+The old word prediction had no password-field check (replaced in phase 2).
+
+## Earlier State (as of text-replacement session)
 
 The project is at **version 0.17.0**. A full dependency upgrade was completed in the previous session. This session resolved all build warnings introduced by that upgrade.
 
@@ -61,7 +109,7 @@ The project is at **version 0.17.0**. A full dependency upgrade was completed in
 
 ### Architecture Decisions (unchanged)
 - **Arrow.kt** is used pervasively for functional-style error handling (`Either`, `Option`). New code should follow this pattern rather than using exceptions for control flow.
-- **Jetpack Compose** is the UI framework for settings/app screens, but the **keyboard views** (MainKeyboardView, NumberKeypadView, etc.) are still traditional Android Views.
+- **Jetpack Compose** is the UI framework for settings screens and the keyboard (`ime/keyboard/view/KeyboardLayout.kt`, `ime/keyboard/xpad/KeyboardController.kt`). Older notes naming `MainKeyboardView` or `MainKeypadActionListener` are out of date: those classes no longer exist.
 - **CBOR caching** of parsed layouts is intentional for performance.
 
 ### Warning-Fix Notes
@@ -87,7 +135,7 @@ The project is at **version 0.17.0**. A full dependency upgrade was completed in
 | IME core service | `8vim/src/main/kotlin/inc/flide/vim8/Vim8ImeService.kt` |
 | Application entry | `8vim/src/main/kotlin/inc/flide/vim8/VIM8Application.kt` |
 | All preferences | `8vim/src/main/kotlin/inc/flide/vim8/AppPrefs.kt` |
-| Gesture processing | `8vim/src/main/kotlin/inc/flide/vim8/ime/actionlisteners/MainKeypadActionListener.kt` |
+| Gesture processing | `8vim/src/main/kotlin/inc/flide/vim8/ime/keyboard/xpad/KeyboardController.kt` |
 | Data model (keyboard) | `8vim/src/main/kotlin/inc/flide/vim8/ime/layout/models/KeyboardData.kt` |
 | Dependency versions | `gradle/libs.versions.toml` |
 | App build config | `8vim/build.gradle.kts` |

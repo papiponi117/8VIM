@@ -71,7 +71,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "inc.flide.vi8"
+        applicationId = "inc.flide.vi8.papiponi"
         minSdk = 24
         targetSdk = 35
         resValue("string", "app_name", "8Vim")
@@ -121,8 +121,7 @@ android {
         named("debug") {
             isDebuggable = true
             applicationIdSuffix = if (prNumber != null) ".pr$prNumber" else ".debug"
-            val name = if (prNumber != null) "PR $prNumber" else "Debug"
-            resValue("string", "app_name", "8Vim $name")
+            resValue("string", "app_name", if (prNumber != null) "8Vim PR $prNumber" else "8Vim")
             enableUnitTestCoverage = true
 //            Activate R8 in debug mode, good to check if any new library added works
 //            isMinifyEnabled = true
@@ -236,6 +235,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.preference)
+    implementation(libs.androidx.window)
     implementation(libs.apache.commons.text)
     implementation(libs.arrow.core)
     implementation(libs.arrow.optics)

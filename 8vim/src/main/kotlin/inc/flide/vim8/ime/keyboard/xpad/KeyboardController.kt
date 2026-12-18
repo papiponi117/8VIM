@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
@@ -17,6 +18,7 @@ import inc.flide.vim8.Vim8ImeService
 import inc.flide.vim8.appPreferenceModel
 import inc.flide.vim8.ime.keyboard.text.toKeyboardAction
 import inc.flide.vim8.ime.keyboard.xpad.Keyboard.Companion.extraLayerMovementSequences
+import inc.flide.vim8.ime.keyboard.xpad.gestures.CentreTapDetector
 import inc.flide.vim8.ime.keyboard.xpad.gestures.GlideGesture
 import inc.flide.vim8.ime.layout.models.CustomKeycode
 import inc.flide.vim8.ime.layout.models.FingerPosition
@@ -38,6 +40,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 private const val FULL_ROTATION_STEPS = 7
+private val CENTRE_TAP_START = listOf(FingerPosition.INSIDE_CIRCLE)
+private val CENTRE_TAP = CENTRE_TAP_START + FingerPosition.NO_TOUCH
 internal val ROTATION_MOVEMENT_SEQUENCES = setOf(
     listOf(
         FingerPosition.BOTTOM,
@@ -110,7 +114,7 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
     private val keyboardManager by context.keyboardManager()
     private val themeManager by context.themeManager()
 
-    private val drawStyle = Stroke(context.resources.displayMetrics.density * 2)
+    private val density = context.resources.displayMetrics.density
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private var job: Job? = null
     private var currentMovementSequenceType = MovementSequenceType.NO_MOVEMENT
@@ -135,6 +139,12 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
         get() = prefs.keyboard.circle.dynamic.isOverlayEnabled.get()
     lateinit var keyboard: Keyboard
 
+    /**
+     * Centre tap handling of the floating circle. Null in every other mode, which keeps the
+     * classic behaviour untouched.
+     */
+    var centreTaps: CentreTapDetector? = null
+
     var isReducesCircleSize by mutableStateOf(false)
         private set
     var hasTrail by mutableStateOf(false)
@@ -152,14 +162,37 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
     }
 
     fun drawSectors(drawScope: DrawScope, hasVirtualCentre: Boolean, color: Color) {
+        val display = prefs.keyboard.display
+        val ring = display.ringWidthDp.get().coerceIn(1, 12) * density
+        val line = display.lineWidthDp.get().coerceIn(1, 12) * density
         drawScope.drawCircle(
             color,
             keyboard.circle.radius,
             keyboard.circle.centre,
-            style = drawStyle
+            style = Stroke(ring)
         )
 
-        drawScope.drawPath(keyboard.path, color, style = drawStyle)
+        when (display.lineStyle.get()) {
+            SectorLineStyle.PLAIN ->
+                drawScope.drawPath(keyboard.path, color, style = Stroke(line))
+
+            SectorLineStyle.FOUR_COLOURS -> {
+                val arms = SectorLines.arms(
+                    keyboard.circle.centre,
+                    keyboard.circle.radius,
+                    Rect(Offset.Zero, drawScope.size),
+                    keyboard.lengthOfLineDemarcatingSectors
+                )
+                for (arm in arms) {
+                    drawScope.drawLine(
+                        Color(display.colourOf(arm.corner).get()),
+                        arm.start,
+                        arm.end,
+                        strokeWidth = line
+                    )
+                }
+            }
+        }
 
         if (hasVirtualCentre) {
             drawScope.drawCircle(
@@ -194,6 +227,10 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                centreTaps?.onDown(
+                    event.eventTime,
+                    currentPosition == FingerPosition.INSIDE_CIRCLE
+                )
                 keyboard.trailColor = trailColor
                 resetKey()
                 movementSequence.clear()
@@ -213,6 +250,7 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
                 currentFingerPosition = currentPosition
                 val isFingerPositionChanged = lastKnownFingerPosition !== currentFingerPosition
                 if (isFingerPositionChanged) {
+                    centreTaps?.onStrokeStarted()
                     interruptLongPress()
                     movementSequence.add(currentFingerPosition)
                     keyboard.findLayer(movementSequence)
@@ -259,9 +297,19 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
                 resetKey()
                 isReducesCircleSize = false
                 keyboard.circle.reset()
+                val isCentreTap = movementSequence == CENTRE_TAP_START &&
+                    currentMovementSequenceType == MovementSequenceType.NEW_MOVEMENT
                 currentFingerPosition = FingerPosition.NO_TOUCH
                 movementSequence.add(currentFingerPosition)
-                processKeyPress(movementSequence)
+                val tapTaken = centreTaps?.let { detector ->
+                    if (isCentreTap) {
+                        detector.onCentreTapUp(event.eventTime)
+                    } else {
+                        detector.onOtherEnd()
+                        false
+                    }
+                } ?: false
+                if (!tapTaken) processKeyPress(movementSequence)
 
                 movementSequence.clear()
                 currentMovementSequenceType = MovementSequenceType.NO_MOVEMENT
@@ -269,6 +317,7 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                centreTaps?.onOtherEnd()
                 job?.cancel()
                 job = null
                 resetKey()
@@ -280,6 +329,20 @@ class KeyboardController(context: Context) : GlideGesture.Listener {
         }
         hasVirtualCentre = keyboard.circle.hasVirtualCentre && isDynamicCircleOverlayEnabled
     }
+
+    /** Types what a plain centre tap types, for a tap held back by [centreTaps]. */
+    fun typeCentreTap() {
+        keyboard.action(CENTRE_TAP, MovementSequenceType.NEW_MOVEMENT)
+            .filter { it.layer != LayerLevel.FUNCTIONS || activeState.isFnOn }
+            .onSome { inputEventDispatcher.sendDownUp(it) }
+    }
+
+    /** Whether the layout itself uses a long press on the centre. */
+    fun layoutUsesCentreLongPress(): Boolean =
+        keyboard.hasAction(CENTRE_TAP_START + FingerPosition.LONG_PRESS) ||
+            keyboard.hasAction(
+                listOf(FingerPosition.NO_TOUCH) + CENTRE_TAP_START + FingerPosition.LONG_PRESS
+            )
 
     private fun detectKeySelection() {
         resetKey()

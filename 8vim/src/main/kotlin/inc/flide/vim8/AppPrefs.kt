@@ -13,10 +13,18 @@ import inc.flide.vim8.datastore.Datastore
 import inc.flide.vim8.datastore.model.PreferenceMigrationEntry
 import inc.flide.vim8.datastore.model.PreferenceModel
 import inc.flide.vim8.datastore.model.observeAsState
+import inc.flide.vim8.ime.keyboard.xpad.SectorCorner
+import inc.flide.vim8.ime.keyboard.xpad.SectorLineStyle
 import inc.flide.vim8.ime.layout.EmbeddedLayout
 import inc.flide.vim8.ime.layout.LayoutSerDe
 import inc.flide.vim8.ime.ui.KeyboardLayoutMode
 import inc.flide.vim8.ime.ui.RectSerDe
+import inc.flide.vim8.ime.ui.circle.CircleChipSide
+import inc.flide.vim8.ime.ui.circle.CircleHandedness
+import inc.flide.vim8.ime.ui.circle.CirclePlacement
+import inc.flide.vim8.ime.ui.circle.RimSector
+import inc.flide.vim8.ime.ui.circle.TouchMode
+import inc.flide.vim8.ime.ui.circle.ZoneToggleGesture
 import inc.flide.vim8.theme.ThemeMode
 import inc.flide.vim8.theme.darkColorPalette
 import inc.flide.vim8.theme.lightColorPalette
@@ -124,6 +132,7 @@ class AppPrefs : PreferenceModel(9) {
         val circle = Circle()
         val behavior = Behavior()
         val layoutMode = LayoutMode()
+        val floatingCircle = FloatingCircle()
 
         val height = int(
             key = "prefs_keyboard_height",
@@ -145,6 +154,147 @@ class AppPrefs : PreferenceModel(9) {
                 key = "prefs_keyboard_layout_floating_rect",
                 default = Rect.Zero,
                 serde = RectSerDe
+            )
+        }
+
+        /**
+         * Floating circle mode ([KeyboardLayoutMode.CIRCLE]). None of these settings has any
+         * effect in the classic or floating-window modes.
+         */
+        inner class FloatingCircle {
+            val sizeDp = int(key = "prefs_keyboard_floating_circle_size_dp", default = 140)
+            val opacity = int(key = "prefs_keyboard_floating_circle_opacity", default = 100)
+
+            val showTicks = boolean(
+                key = "prefs_keyboard_floating_circle_show_ticks",
+                default = true
+            )
+
+            /** Tick length in percent of the circle radius. */
+            val tickLength = int(key = "prefs_keyboard_floating_circle_tick_length", default = 14)
+            val tickColor = int(
+                key = "prefs_keyboard_floating_circle_tick_color",
+                default = Color(0xBB, 0xBB, 0xBB).toArgb()
+            )
+            val showOutline = boolean(
+                key = "prefs_keyboard_floating_circle_show_outline",
+                default = true
+            )
+            val outlineColor = int(
+                key = "prefs_keyboard_floating_circle_outline_color",
+                default = Color.White.toArgb()
+            )
+            val outlineWidthDp = int(
+                key = "prefs_keyboard_floating_circle_outline_width_dp",
+                default = 1
+            )
+
+            /** A coloured arc on the rim for each sector; see [RimArcs]. */
+            val showRimColours = boolean(
+                key = "prefs_keyboard_floating_circle_show_rim_colours",
+                default = false
+            )
+            val rimWidthDp = int(key = "prefs_keyboard_floating_circle_rim_width_dp", default = 8)
+            val rimColourTop = int(
+                key = "prefs_keyboard_floating_circle_rim_colour_top",
+                default = 0xFF3D6FB6.toInt()
+            )
+            val rimColourRight = int(
+                key = "prefs_keyboard_floating_circle_rim_colour_right",
+                default = 0xFFD8432F.toInt()
+            )
+            val rimColourBottom = int(
+                key = "prefs_keyboard_floating_circle_rim_colour_bottom",
+                default = 0xFFF6BC2E.toInt()
+            )
+            val rimColourLeft = int(
+                key = "prefs_keyboard_floating_circle_rim_colour_left",
+                default = 0xFF4A8B3F.toInt()
+            )
+
+            fun rimColourOf(sector: RimSector) = when (sector) {
+                RimSector.TOP -> rimColourTop
+                RimSector.RIGHT -> rimColourRight
+                RimSector.BOTTOM -> rimColourBottom
+                RimSector.LEFT -> rimColourLeft
+            }
+
+            /** Touch zone size in tenths of the circle diameter (10..30). */
+            val zoneSize = int(key = "prefs_keyboard_floating_circle_zone_size", default = 15)
+
+            /** Extra reach per side in tenths of the circle diameter (0..20). */
+            val zoneReachLeft = int(key = "prefs_keyboard_floating_circle_zone_left", default = 0)
+            val zoneReachRight = int(key = "prefs_keyboard_floating_circle_zone_right", default = 0)
+            val zoneReachUp = int(key = "prefs_keyboard_floating_circle_zone_up", default = 0)
+            val zoneReachDown = int(key = "prefs_keyboard_floating_circle_zone_down", default = 0)
+
+            val toggleEnabled = boolean(
+                key = "prefs_keyboard_floating_circle_toggle_enabled",
+                default = true
+            )
+            val toggleGesture = enum(
+                key = "prefs_keyboard_floating_circle_toggle_gesture",
+                default = ZoneToggleGesture.DOUBLE_TAP_CENTRE
+            )
+            val multiTapTimeoutMs = int(
+                key = "prefs_keyboard_floating_circle_multi_tap_timeout",
+                default = 250
+            )
+            val showModeIndicator = boolean(
+                key = "prefs_keyboard_floating_circle_show_mode_indicator",
+                default = true
+            )
+            val touchMode = enum(
+                key = "prefs_keyboard_floating_circle_touch_mode",
+                default = TouchMode.CIRCLE_ONLY,
+                canBeExported = false
+            )
+            val alwaysStartCircleOnly = boolean(
+                key = "prefs_keyboard_floating_circle_always_start_circle_only",
+                default = false
+            )
+            val autoOffEnabled = boolean(
+                key = "prefs_keyboard_floating_circle_auto_off_enabled",
+                default = false
+            )
+            val autoOffSeconds = int(
+                key = "prefs_keyboard_floating_circle_auto_off_seconds",
+                default = 10
+            )
+
+            val longPressEnabled = boolean(
+                key = "prefs_keyboard_floating_circle_long_press_enabled",
+                default = true
+            )
+            val longPressMs = int(
+                key = "prefs_keyboard_floating_circle_long_press_ms",
+                default = 600
+            )
+
+            val placement = enum(
+                key = "prefs_keyboard_floating_circle_placement",
+                default = CirclePlacement.DOCKED
+            )
+            val handedness = enum(
+                key = "prefs_keyboard_floating_circle_handedness",
+                default = CircleHandedness.CENTER
+            )
+            val marginDp = int(key = "prefs_keyboard_floating_circle_margin_dp", default = 16)
+
+            /** Free positions per posture, see [CirclePositions]. */
+            val positions = string(
+                key = "prefs_keyboard_floating_circle_positions",
+                default = "",
+                canBeExported = false
+            )
+
+            val numberFieldsUseCircle = boolean(
+                key = "prefs_keyboard_floating_circle_number_fields_use_circle",
+                default = true
+            )
+            val keepFieldAbove = boolean(
+                key = "prefs_keyboard_floating_circle_keep_field_above",
+                default = true
             )
         }
 
@@ -214,6 +364,35 @@ class AppPrefs : PreferenceModel(9) {
                 key = "prefs_keyboard_display_show_letters_on_wheel",
                 default = true
             )
+            val lineStyle = enum(
+                key = "prefs_keyboard_display_line_style",
+                default = SectorLineStyle.PLAIN
+            )
+            val lineWidthDp = int(key = "prefs_keyboard_display_line_width_dp", default = 2)
+            val ringWidthDp = int(key = "prefs_keyboard_display_ring_width_dp", default = 2)
+            val colourTopLeft = int(
+                key = "prefs_keyboard_display_colour_top_left",
+                default = 0xFF3D6FB6.toInt()
+            )
+            val colourTopRight = int(
+                key = "prefs_keyboard_display_colour_top_right",
+                default = 0xFFD8432F.toInt()
+            )
+            val colourBottomLeft = int(
+                key = "prefs_keyboard_display_colour_bottom_left",
+                default = 0xFF4A8B3F.toInt()
+            )
+            val colourBottomRight = int(
+                key = "prefs_keyboard_display_colour_bottom_right",
+                default = 0xFFF6BC2E.toInt()
+            )
+
+            fun colourOf(corner: SectorCorner) = when (corner) {
+                SectorCorner.TOP_LEFT -> colourTopLeft
+                SectorCorner.TOP_RIGHT -> colourTopRight
+                SectorCorner.BOTTOM_LEFT -> colourBottomLeft
+                SectorCorner.BOTTOM_RIGHT -> colourBottomRight
+            }
         }
 
         inner class Trail {
@@ -247,6 +426,26 @@ class AppPrefs : PreferenceModel(9) {
         val enabled = boolean(
             key = "prefs_word_prediction_enabled",
             default = false
+        )
+        val learningEnabled = boolean(
+            key = "prefs_word_prediction_learning_enabled",
+            default = true
+        )
+        val packEnglish = boolean(
+            key = "prefs_word_prediction_pack_en",
+            default = true
+        )
+        val packSpanish = boolean(
+            key = "prefs_word_prediction_pack_es",
+            default = false
+        )
+        val circleChipSide = enum(
+            key = "prefs_word_prediction_circle_chip_side",
+            default = CircleChipSide.ABOVE
+        )
+        val circleChipFadeSeconds = int(
+            key = "prefs_word_prediction_circle_chip_fade_seconds",
+            default = 4
         )
     }
 

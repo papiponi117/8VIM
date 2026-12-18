@@ -31,6 +31,21 @@
 - ✅ External emoticon keyboard switching
 - ✅ Selection anchor switching
 
+### Floating circle (opt-in keyboard mode)
+- ✅ Black circle only, app keeps the screen; touch region via `onComputeInsets`
+- ✅ CIRCLE ONLY / EXTENDED touch zone (1.0–3.0×, per-side reach), double/triple-tap switch, indicator, auto-off
+- ✅ Sector tick marks, opacity presets + slider, size in dp
+- ✅ Docked (centre/left/right) or free position per screen shape; edit/reset from long-press menu
+- ✅ Folds avoided via androidx.window; safe-area clamping
+- ✅ Number gestures starting outside the circle (recorded-touch tests, left and right)
+- ⏳ Hand test on the user's phone (`docs/floating-circle-test-plan.md`)
+
+### Offline next-word suggestions (opt-in)
+- ✅ Starter packs (English, Spanish), personal learning with decay, capital forms
+- ✅ Privacy gate (passwords, no-suggestions, no-personalised-learning, non-text fields)
+- ✅ Settings page with clear learned data; chips beside the floating circle
+- ⏳ Hand test on the user's phone (`docs/suggestions-test-plan.md`)
+
 ### App & Settings
 - ✅ First-run IME setup wizard (`SetupScreen`)
 - ✅ **Automated Text Replacement** — abbreviation→expansion map; enable toggle; settings screen (TextReplacementScreen) with FAB + AlertDialog + list; fires on space/punctuation/newline after a word; survives app restart via preferences

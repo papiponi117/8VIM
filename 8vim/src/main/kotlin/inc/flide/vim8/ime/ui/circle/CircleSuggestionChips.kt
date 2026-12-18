@@ -116,8 +116,11 @@ private fun Chip(word: String, onClick: (String) -> Unit) {
         color = chipColor,
         contentColor = Color.White
     ) {
+        // The theme's text styles carry their own colour (black in a light theme), which
+        // would win over contentColor, so the chip sets white on its text directly.
         Text(
             text = word,
+            color = Color.White,
             fontSize = 15.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

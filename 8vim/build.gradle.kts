@@ -71,7 +71,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "inc.flide.vi8"
+        applicationId = "inc.flide.vi8.papiponi"
         minSdk = 24
         targetSdk = 35
         resValue("string", "app_name", "8Vim")

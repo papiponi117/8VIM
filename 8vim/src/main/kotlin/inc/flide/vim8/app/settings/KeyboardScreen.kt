@@ -145,6 +145,13 @@ fun KeyboardScreen() = Screen {
                 min = 1,
                 max = 200
             )
+            SliderPreference(
+                pref = prefs.keyboard.bottomGapDp,
+                title = stringRes(R.string.settings__keyboard__bottom__gap__title),
+                summary = stringRes(R.string.settings__keyboard__bottom__gap__summary),
+                min = 0,
+                max = 80
+            )
         }
 
         PreferenceGroup(

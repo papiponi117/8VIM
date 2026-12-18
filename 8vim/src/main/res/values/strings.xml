@@ -110,6 +110,8 @@
 
     <string name="settings__keyboard__height__title">Keyboard height</string>
     <string name="settings__keyboard__height__summary">Resize keyboard to your needs</string>
+    <string name="settings__keyboard__bottom__gap__title">Space above navigation (dp)</string>
+    <string name="settings__keyboard__bottom__gap__summary">Lifts the keyboard above the gesture bar or the back, home and recents buttons, so the bottom keys are easy to reach</string>
 
     <string name="settings__keyboard__sidebar__group__title">Sidebar</string>
     <string name="settings__keyboard__sidebar__is__visible__title">Sidebar visibility</string>

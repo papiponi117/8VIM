@@ -139,6 +139,12 @@ class AppPrefs : PreferenceModel(9) {
             default = 100
         )
 
+        /** Extra space, in dp, between the docked keyboard and the system navigation area. */
+        val bottomGapDp = int(
+            key = "prefs_keyboard_bottom_gap_dp",
+            default = 16
+        )
+
         val emoticonKeyboard = string(
             key = "prefs_keyboard_emoticon_keyboard",
             default = ""

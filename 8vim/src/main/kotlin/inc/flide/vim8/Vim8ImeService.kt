@@ -13,10 +13,14 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemGestures
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -31,6 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.AbstractComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import inc.flide.vim8.app.MainActivity
 import inc.flide.vim8.app.Routes
 import inc.flide.vim8.datastore.model.observeAsState
@@ -331,9 +338,11 @@ class Vim8ImeService : LifecycleInputMethodService() {
                     ) {
                         // Since Android 15 the keyboard window is drawn under the navigation
                         // bar (edge-to-edge), so the docked keyboard keeps its keys above it.
-                        // The surface still fills the space behind the bar.
+                        // The gesture area can be taller than the bar itself (Honor, Samsung),
+                        // so the larger of the two is cleared, plus a gap the user can adjust.
+                        // The surface still fills the space behind them.
                         val clearBar = if (clearNavigationBar) {
-                            Modifier.navigationBarsPadding()
+                            Modifier.padding(bottom = navigationClearance())
                         } else {
                             Modifier
                         }
@@ -350,6 +359,18 @@ class Vim8ImeService : LifecycleInputMethodService() {
                 }
             }
         }
+    }
+
+    @Composable
+    private fun navigationClearance(): Dp {
+        val density = LocalDensity.current
+        val gap by prefs.keyboard.bottomGapDp.observeAsState()
+        val bottomPx = maxOf(
+            WindowInsets.navigationBars.getBottom(density),
+            WindowInsets.systemGestures.getBottom(density),
+            WindowInsets.tappableElement.getBottom(density)
+        )
+        return with(density) { bottomPx.toDp() } + gap.dp
     }
 
     @Composable
